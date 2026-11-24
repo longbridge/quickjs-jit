@@ -34,7 +34,7 @@ const EXPECTED_PATCHES: [(&str, u64); 33] = [
     ("0034-portable-slot-none.patch", 0xb1e88a6341b8ebda),
     ("0035-array-find-interrupt.patch", 0xce09b151c264808e),
     ("0036-array-sort-merge.patch", 0x3db9d97f01a2daa0),
-    ("0037-free-retired-modules.patch", 0x655858c219889926),
+    ("0037-free-retired-modules.patch", 0xc22df4aec34113d4),
 ];
 pub(crate) const BASELINE_FILES: [&str; 19] = [
     "api-test.c",
@@ -74,7 +74,7 @@ const PATCHED_FILE_FINGERPRINTS: [(&str, u64); 21] = [
     ("list.h", 0xb33770f7b76da3d8),
     ("quickjs-atom.h", 0x30b49116b6a2aa99),
     ("quickjs-c-atomics.h", 0x490b0f29f6313fc0),
-    ("quickjs.c", 0x5ad757e24eb3c941),
+    ("quickjs.c", 0xebe20e8ebcccdfc1),
     ("quickjs-jit.h", 0x2602b4ce99957784),
     ("quickjs-jit-helpers.h", 0x7a0c9a1fbeb20014),
     ("quickjs-opcode.h", 0x3d05cfdf5cf72930),
