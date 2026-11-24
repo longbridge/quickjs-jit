@@ -242,3 +242,17 @@ comparator takes 1,508 ms instead of 1,707 ms, already sorted input 56 ms
 instead of 258 ms (n - 1 comparisons), reversed input 218 ms instead of
 266 ms. The merge buffer adds one temporary slot array of the element count.
 Typed arrays keep using `rqsort`.
+
+`0037-free-retired-modules.patch` adds `JS_FreeRetiredModules`. QuickJS keeps
+every loaded module on the context's list until the context is freed, so an
+embedder that reloads code under new module names (a hot reload that tags
+each revision) keeps every old module graph alive for good. The function asks
+a caller predicate about each module name and frees the modules it selects
+that are safe to free: linked or evaluated, with no pending async evaluation,
+no references beyond the `owned_references` the caller knows about, and no
+surviving module that imports, awaits or uses them as its cycle root. Before
+freeing, it resolves the lazy `export * as name` properties of their
+namespaces, so no namespace keeps a pointer to a freed module. Functions of a
+freed module keep working because their closures hold reference-counted
+variables; `import.meta` in one throws the existing "not supported in this
+context" TypeError.
