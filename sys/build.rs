@@ -524,6 +524,10 @@ fn main() {
                 ]
                 .map(String::from),
             );
+            // Without a user `CFLAGS`, cc would add `-W4`, which reports about
+            // 1,500 warnings in the QuickJS sources. The user's `CFLAGS` come
+            // later on the command line and can turn warnings back on.
+            builder.warnings(false);
         } else {
             target_cflags.extend(["-DWIN32_LEAN_AND_MEAN", "-std=c11"].map(String::from));
         }
