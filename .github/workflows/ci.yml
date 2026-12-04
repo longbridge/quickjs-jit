@@ -272,7 +272,7 @@ jobs:
             os: macos-15-intel
             smoke: differential
           - platform: macOS AArch64
-            os: macos-14
+            os: macos-15
             smoke: differential
           - platform: Windows x86_64
             os: windows-latest
