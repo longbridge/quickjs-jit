@@ -570,10 +570,75 @@ mod test {
             .starts_with(b"retired:")
     }
 
-    fn free_retired_modules(ctx: &Ctx<'_>) -> usize {
+    fn free_retired_modules(ctx: &Ctx<'_>, owned_references: i32) -> usize {
         unsafe {
             qjs::JS_RunGC(qjs::JS_GetRuntime(ctx.as_ptr()));
-            qjs::JS_FreeRetiredModules(ctx.as_ptr(), Some(is_retired), core::ptr::null_mut(), 2)
+            qjs::JS_FreeRetiredModules(
+                ctx.as_ptr(),
+                Some(is_retired),
+                core::ptr::null_mut(),
+                owned_references,
+            )
+        }
+    }
+
+    #[test]
+    fn owned_references_match_the_references_each_creation_path_leaves() {
+        const SOURCE: &str = "globalThis.answer = () => 42; export const word = 'kept';";
+        let bytecode = test_with(|ctx| {
+            Module::declare(ctx, "retired:subject", SOURCE)
+                .unwrap()
+                .write(WriteOptions::default())
+                .unwrap()
+        });
+
+        for (path, owned_references) in [
+            ("evaluate", 1),
+            ("declare", 2),
+            ("declare_def", 1),
+            ("load", 3),
+        ] {
+            test_with(|ctx| {
+                match path {
+                    "evaluate" => Module::evaluate(ctx.clone(), "retired:subject", SOURCE)
+                        .unwrap()
+                        .finish::<()>()
+                        .unwrap(),
+                    "declare" => {
+                        let (_, promise) = Module::declare(ctx.clone(), "retired:subject", SOURCE)
+                            .unwrap()
+                            .eval()
+                            .unwrap();
+                        promise.finish::<()>().unwrap();
+                    }
+                    "declare_def" => {
+                        let (_, promise) =
+                            Module::declare_def::<RustModule, _>(ctx.clone(), "retired:subject")
+                                .unwrap()
+                                .eval()
+                                .unwrap();
+                        promise.finish::<()>().unwrap();
+                    }
+                    _ => {
+                        let (_, promise) = unsafe { Module::load(ctx.clone(), &bytecode) }
+                            .unwrap()
+                            .eval()
+                            .unwrap();
+                        promise.finish::<()>().unwrap();
+                    }
+                }
+
+                assert_eq!(
+                    free_retired_modules(&ctx, owned_references - 1),
+                    0,
+                    "{path}"
+                );
+                assert_eq!(free_retired_modules(&ctx, owned_references), 1, "{path}");
+                if path != "declare_def" {
+                    let answer: i32 = ctx.eval("globalThis.answer()").unwrap();
+                    assert_eq!(answer, 42, "{path}");
+                }
+            })
         }
     }
 
@@ -597,10 +662,10 @@ mod test {
                     .unwrap();
             }
 
-            assert_eq!(free_retired_modules(&ctx), 1);
+            assert_eq!(free_retired_modules(&ctx, 1), 1);
             let caption: Function = ctx.globals().get("caption").unwrap();
             assert_eq!(caption.call::<_, std::string::String>(()).unwrap(), "kept");
-            assert_eq!(free_retired_modules(&ctx), 0);
+            assert_eq!(free_retired_modules(&ctx, 1), 0);
         })
     }
 
@@ -622,7 +687,7 @@ mod test {
                     .unwrap();
             }
 
-            assert_eq!(free_retired_modules(&ctx), 4);
+            assert_eq!(free_retired_modules(&ctx, 1), 4);
             let word: std::string::String = ctx.eval("globalThis.top.middle.leaf.word").unwrap();
             assert_eq!(word, "deep");
         })
@@ -656,14 +721,14 @@ mod test {
                         ctx.as_ptr(),
                         Some(is_retired),
                         core::ptr::null_mut(),
-                        2,
+                        1,
                     );
                     qjs::JS_SetMemoryLimit(rt, usize::MAX as _);
                     freed
                 };
                 let word: std::string::String = ctx.eval("globalThis.outer.inner.word").unwrap();
                 assert_eq!(word, "kept", "memory limit headroom {headroom}");
-                assert_eq!(freed + free_retired_modules(&ctx), 3);
+                assert_eq!(freed + free_retired_modules(&ctx, 1), 3);
             })
         }
     }
