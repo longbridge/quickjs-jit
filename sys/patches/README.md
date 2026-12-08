@@ -251,4 +251,10 @@ example because an allocation fails, the lazy export stays in place and the
 function frees nothing and returns 0. Functions of a
 freed module keep working because their closures hold reference-counted
 variables; `import.meta` in one throws the existing "not supported in this
-context" TypeError.
+context" TypeError. rquickjs never frees the module value a compile or a
+bytecode read returns, so `owned_references` is 1 for modules from
+`Module::evaluate` and `Module::declare_def`, 2 for `Module::declare` and 3
+for `Module::load`; a module a `Loader` returns counts like the constructor
+that loader called. A `Module` handle
+holds no reference of its own, so a host must drop every handle to a module
+before this call can free it.

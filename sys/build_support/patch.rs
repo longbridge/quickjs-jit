@@ -33,7 +33,7 @@ const EXPECTED_PATCHES: [(&str, u64); 32] = [
     ("0033-quickjs-ng-0.16.patch", 0xc4de85519d1ecc87),
     ("0034-portable-slot-none.patch", 0xb1e88a6341b8ebda),
     ("0035-array-find-interrupt.patch", 0xce09b151c264808e),
-    ("0036-free-retired-modules.patch", 0x5ad9eb8e8bbb08c6),
+    ("0036-free-retired-modules.patch", 0xe3e857969f2c30de),
 ];
 pub(crate) const BASELINE_FILES: [&str; 19] = [
     "api-test.c",
@@ -77,7 +77,7 @@ const PATCHED_FILE_FINGERPRINTS: [(&str, u64); 21] = [
     ("quickjs-jit.h", 0x2602b4ce99957784),
     ("quickjs-jit-helpers.h", 0x7a0c9a1fbeb20014),
     ("quickjs-opcode.h", 0x3d05cfdf5cf72930),
-    ("quickjs.h", 0x67c8b260ae387d55),
+    ("quickjs.h", 0x417c1dc8627bdf6e),
 ];
 
 pub fn apply_patch_set(source_dir: &Path, patch_dir: &Path) -> io::Result<()> {

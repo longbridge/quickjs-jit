@@ -190,10 +190,23 @@ diff --git a/quickjs.c b/quickjs.c
 diff --git a/quickjs.h b/quickjs.h
 --- a/quickjs.h
 +++ b/quickjs.h
-@@ -1228,6 +1228,10 @@ JS_EXTERN void JS_SetModuleNormalizeFunc2(JSRuntime *rt,
+@@ -1228,6 +1228,23 @@ JS_EXTERN void JS_SetModuleNormalizeFunc2(JSRuntime *rt,
  JS_EXTERN JSValue JS_GetImportMeta(JSContext *ctx, JSModuleDef *m);
  JS_EXTERN JSAtom JS_GetModuleName(JSContext *ctx, JSModuleDef *m);
  JS_EXTERN JSValue JS_GetModuleNamespace(JSContext *ctx, JSModuleDef *m);
++/* Frees the modules of `ctx` that `is_retired` selects by name and that are
++   safe to free: unlinked, linked or evaluated, with no pending async
++   evaluation, not imported, awaited or used as cycle root by a module that
++   stays, and with at most `owned_references` references. Count in
++   `owned_references` the references that are not uses: 1 for the context's
++   module list, 1 more for a module value that a JS_EVAL_FLAG_COMPILE_ONLY
++   eval or JS_ReadObject returned and the caller did not free, and 1 more
++   for a module that JS_ReadObject read. A module from a plain JS_Eval or
++   from JS_NewCModule has only the first. The caller must drop every JSModuleDef
++   pointer it holds for a module this call can free; such a pointer dangles
++   after the call. Returns the number of modules freed. Returns 0 and frees
++   nothing if an allocation fails or a namespace export cannot be resolved,
++   so 0 does not prove that no module was retired. */
 +JS_EXTERN size_t JS_FreeRetiredModules(JSContext *ctx,
 +                                       bool (*is_retired)(const char *module_name,
 +                                                          void *opaque),
