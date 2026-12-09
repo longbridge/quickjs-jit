@@ -49,7 +49,7 @@ include = [
 name = "rquickjs_sys"
 
 [build-dependencies]
-cc = "1"
+cc = { version = "1", features = ["parallel"] }
 
 [build-dependencies.bindgen-rs]
 package = "bindgen"

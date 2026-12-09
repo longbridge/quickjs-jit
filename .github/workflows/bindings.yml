@@ -6,10 +6,10 @@ on:
       base:
         description: Branch to open the pull request against
         required: false
-        default: master
+        default: main
   push:
     branches:
-      - master
+      - main
     paths:
       - 'sys/quickjs'
       - 'sys/wrapper.h'
@@ -24,6 +24,7 @@ concurrency:
 env:
   RUSTFLAGS: -D warnings
   CARGO_BUILD_WARNINGS: warn
+  CARGO_INCREMENTAL: 0
 
 jobs:
   bindings:

@@ -277,7 +277,7 @@ fn arrays_typed_workload_keeps_native_entries_bounded_per_invocation() {
     .unwrap();
     let context = Context::full(&runtime).unwrap();
     context
-        .with(|ctx| ctx.eval::<(), _>(include_str!("../../benchmarks/scripts/arrays-typed.js")))
+        .with(|ctx| ctx.eval::<(), _>(include_str!("../../../benchmarks/scripts/arrays-typed.js")))
         .unwrap();
 
     // Sanitizer instrumentation makes each queued compilation substantially
@@ -335,7 +335,7 @@ fn assert_automatic_mixed_array_trial(mutation: &str) {
     .unwrap();
     let context = Context::full(&runtime).unwrap();
     context.with(|ctx| {
-        ctx.eval::<(), _>(include_str!("../../benchmarks/scripts/arrays-typed.js"))
+        ctx.eval::<(), _>(include_str!("../../../benchmarks/scripts/arrays-typed.js"))
             .unwrap();
         ctx.eval::<(), _>(
             "globalThis.ints=new Int32Array(16);globalThis.floats=new Float64Array(16);

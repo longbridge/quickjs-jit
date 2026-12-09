@@ -126,9 +126,11 @@ pub use rquickjs_core::*;
 
 #[cfg_attr(feature = "doc-cfg", doc(cfg(feature = "macro")))]
 #[cfg(feature = "macro")]
-pub use rquickjs_macro::{
-    class, embed, exotic, function, methods, module, FromJs, IntoJs, JsLifetime,
-};
+pub use rquickjs_macro::{class, exotic, function, methods, module, FromJs, IntoJs, JsLifetime};
+
+#[cfg_attr(feature = "doc-cfg", doc(cfg(feature = "embed")))]
+#[cfg(feature = "embed")]
+pub use rquickjs_macro::embed;
 
 pub mod class {
     //! JavaScript classes defined from Rust.

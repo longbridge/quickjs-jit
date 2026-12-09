@@ -15,7 +15,7 @@ struct Regression {
 
 #[test]
 fn replay_checked_in_regressions() {
-    let source = include_str!("regressions/cases/special-values.json");
+    let source = include_str!("../regressions/cases/special-values.json");
     let case: Regression = serde_json::from_str(source).unwrap();
     assert_eq!(case.seed, 0);
     assert_eq!(case.required_tier, "interpreter-or-automatic");

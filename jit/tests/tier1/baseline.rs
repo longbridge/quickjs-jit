@@ -955,10 +955,11 @@ fn forward_diamond_path_cannot_skip_lexically_inserted_polls() {
 
 #[test]
 fn cross_target_compilation_can_never_publish_on_the_host() {
-    let target = if cfg!(target_arch = "x86_64") {
-        "aarch64-unknown-linux-gnu"
-    } else {
-        "x86_64-unknown-linux-gnu"
+    let target = match (cfg!(target_arch = "x86_64"), cfg!(target_os = "linux")) {
+        (true, true) => "x86_64-apple-darwin",
+        (true, false) => "x86_64-unknown-linux-gnu",
+        (false, true) => "aarch64-apple-darwin",
+        (false, false) => "aarch64-unknown-linux-gnu",
     };
     let flags = settings::Flags::new(settings::builder());
     let isa = isa::lookup(target.parse().unwrap())

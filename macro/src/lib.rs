@@ -23,6 +23,7 @@ mod attrs;
 mod class;
 mod common;
 mod convert;
+#[cfg(feature = "embed")]
 mod embed;
 mod exotic;
 mod fields;
@@ -750,6 +751,7 @@ pub fn into_js(stream: TokenStream1) -> TokenStream1 {
 ///     })
 /// }
 /// ```
+#[cfg(feature = "embed")]
 #[proc_macro]
 pub fn embed(item: TokenStream1) -> TokenStream1 {
     let embed_modules: embed::EmbedModules = parse_macro_input!(item);
