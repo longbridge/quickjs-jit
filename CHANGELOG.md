@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   gave clang the vendored wasi-libc include directory as a verbatim `\\?\C:\...` path, where
   the nested `#include <bits/alltypes.h>` could not be found; it now passes a plain absolute
   path, for the include and the link-search directory alike.
+- `quickjs-jit-sys` keeps the user's `CFLAGS` on Windows and wasi targets. The build script
+  wrote its own flags (`/std:c11`, `--sysroot=...`) into the `CFLAGS` environment variable,
+  which replaced whatever the user had set there; it now hands them to `cc` directly, so a
+  user `CFLAGS` reaches the compiler on every target.
 
 ## quickjs-jit 0.14.2 - 2026-11-03
 
