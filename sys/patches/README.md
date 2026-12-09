@@ -232,3 +232,13 @@ iteration's `js_poll_interrupts` released that element a second time. An
 element only arrays held was then freed while they still held it, and the
 runtime crashed later. Drop the patch when the baseline moves to a quickjs-ng
 revision that contains #1826.
+
+`0036-array-sort-merge.patch` replaces the 3-way quicksort in
+`Array.prototype.sort` with a stable bottom-up merge sort (insertion sort on
+runs of 8, then merges that are skipped when the two runs are already in
+order). With a user comparator every comparison is a JavaScript call, so the
+comparison count decides the cost: sorting 1,000,000 shuffled indices with a
+comparator takes 1,508 ms instead of 1,707 ms, already sorted input 56 ms
+instead of 258 ms (n - 1 comparisons), reversed input 218 ms instead of
+266 ms. The merge buffer adds one temporary slot array of the element count.
+Typed arrays keep using `rqsort`.
