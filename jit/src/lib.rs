@@ -10,6 +10,7 @@ pub mod bytecode;
 pub mod code_cache;
 pub mod compiler;
 mod config;
+#[cfg(feature = "test-support")]
 pub mod correctness;
 mod error;
 #[cfg(feature = "compiler")]
@@ -1384,6 +1385,7 @@ const fn is_generated_osr_retry(pc: u32, exit_kind: u32, validation_retry: bool)
 }
 
 #[cfg(all(feature = "compiler", not(target_family = "wasm")))]
+#[cfg_attr(not(feature = "test-support"), allow(dead_code))]
 fn apply_stress_gc_after_validation(
     frame: &mut rquickjs_core::qjs::JSJitExecFrame,
     stress_gc: bool,

@@ -206,7 +206,7 @@ fn validate_dimensions(manifest: &OpcodeManifest) -> Result<(), String> {
 #[test]
 fn manifest_executes_every_advertised_opcode_at_its_native_pc() {
     let manifest: OpcodeManifest =
-        serde_json::from_str(include_str!("fixtures/opcode-cases.json")).unwrap();
+        serde_json::from_str(include_str!("../fixtures/opcode-cases.json")).unwrap();
     validate_dimensions(&manifest).expect("manifest has semantic dimension evidence");
     for case in manifest.cases {
         // The 32-bit `goto` case needs a 6,000-statement dead block to push a
@@ -233,7 +233,7 @@ fn manifest_executes_every_advertised_opcode_at_its_native_pc() {
 
 #[test]
 fn manifest_dimension_schema_is_closed_and_required_dimensions_are_mechanical() {
-    let source = include_str!("fixtures/opcode-cases.json");
+    let source = include_str!("../fixtures/opcode-cases.json");
     let manifest: OpcodeManifest = serde_json::from_str(source).unwrap();
     validate_dimensions(&manifest).unwrap();
 

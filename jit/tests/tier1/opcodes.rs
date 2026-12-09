@@ -72,7 +72,7 @@ fn audited_policy_is_a_closed_per_id_table_not_a_name_default() {
 #[test]
 fn manifest_has_exactly_one_case_for_every_advertised_opcode() {
     let manifest: Manifest =
-        serde_json::from_str(include_str!("fixtures/opcode-cases.json")).unwrap();
+        serde_json::from_str(include_str!("../fixtures/opcode-cases.json")).unwrap();
     let cases: BTreeSet<_> = manifest
         .cases
         .iter()

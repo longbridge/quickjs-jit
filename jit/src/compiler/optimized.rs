@@ -8792,7 +8792,9 @@ fn emit_opt_specialized_call(
     native: Option<&NativeCallSite>,
     guard: u32,
     scalar_result: bool,
-    diagnostic_key: Option<crate::runtime::FunctionKey>,
+    #[cfg_attr(not(feature = "test-support"), allow(unused_variables))] diagnostic_key: Option<
+        crate::runtime::FunctionKey,
+    >,
 ) -> Result<usize, CompileFailure> {
     use cranelift_codegen::ir::{types, InstBuilder, MemFlags};
     use rquickjs_core::qjs;

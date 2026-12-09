@@ -15,7 +15,7 @@ name = "rquickjs_macro"
 proc-macro = true
 
 [dependencies]
-rquickjs-core = { workspace = true, features = ["loader"] }
+rquickjs-core = { workspace = true, features = ["loader"], optional = true }
 proc-macro2 = "1"
 proc-macro-crate = "3"
 quote = "1"
@@ -26,10 +26,11 @@ phf_shared = { version = "0.14", optional = true }
 phf_generator = { version = "0.14", optional = true }
 
 [dev-dependencies]
-rquickjs = { package = "quickjs-jit", path = "../", features = ["macro", "futures", "phf"] }
+rquickjs = { package = "quickjs-jit", path = "../", features = ["macro", "embed", "futures", "phf"] }
 difference = "2"
 
 
 [features]
+embed = ["dep:rquickjs-core"]
 phf = ["phf_shared", "phf_generator"]
-bindgen = ["rquickjs-core/bindgen"]
+bindgen = ["rquickjs-core?/bindgen"]

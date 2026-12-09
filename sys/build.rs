@@ -169,7 +169,7 @@ fn generate_jit_opcode_metadata(src_dir: &Path, out_dir: &Path, target_cflags: &
     let mut rust = format!(
         "pub const QJSJIT_GENERATED_OPCODE_COUNT: usize = {};\n\
          pub const QJSJIT_GENERATED_OPCODE_FINGERPRINT: u64 = 0x{fingerprint:016x};\n\
-         pub static QJSJIT_GENERATED_OPCODES: &[JitGeneratedOpcode] = &[\n",
+         pub const QJSJIT_GENERATED_OPCODES: &[JitGeneratedOpcode] = &[\n",
         opcodes.len()
     );
     for (opcode, info) in opcodes.iter().enumerate() {

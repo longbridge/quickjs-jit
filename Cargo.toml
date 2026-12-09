@@ -23,12 +23,6 @@ members = [
   "benchmarks",
   "macro",
   "stdlib",
-  "examples/native-module",
-  "examples/module-loader",
-  "examples/import-attributes",
-  "examples/rquickjs-cli",
-  "examples/class-methods",
-  "examples/exotic",
 ]
 # builds only for wasm32-unknown-unknown and is driven by wasm-test/runner.ts
 exclude = ["wasm-test"]
@@ -37,7 +31,6 @@ exclude = ["wasm-test"]
 rquickjs-core = { package = "quickjs-jit-core", version = "=0.14.2", path = "core", default-features = false }
 rquickjs-macro = { package = "quickjs-jit-macro", version = "=0.14.2", path = "macro", default-features = false }
 rquickjs-sys = { package = "quickjs-jit-sys", version = "=0.14.2", path = "sys", default-features = false }
-rquickjs = { package = "quickjs-jit", version = "=0.14.2", path = "./", default-features = false }
 
 [dependencies]
 indexmap-rs = { package = "indexmap", version = "2", optional = true }
@@ -58,11 +51,12 @@ full = [
   "either",
   "indexmap",
   "macro",
+  "embed",
   "phf",
 ]
 
 # A version of full designed for wasm32-wasip1 and wasm32-wasip2 (simply excludes dyn-load)
-full-wasi = ["std", "chrono", "loader", "either", "indexmap", "macro", "phf"]
+full-wasi = ["std", "chrono", "loader", "either", "indexmap", "macro", "embed", "phf"]
 
 # Almost all features excluding "parallel"
 full-async = ["full", "futures"]
@@ -108,6 +102,10 @@ rust-alloc = ["rquickjs-core/rust-alloc"]
 
 # Enable helper macros
 macro = ["rquickjs-macro"]
+
+# Enable the `embed!` proc-macro (compiles JS modules to bytecode at compile time,
+# which requires building QuickJS for the host target).
+embed = ["macro", "rquickjs-macro/embed"]
 
 # Allows transferring objects between different contexts of the same runtime.
 # Disabled for now as it can be used to create unsound code.
@@ -158,3 +156,10 @@ trybuild = "1"
 
 [package.metadata.docs.rs]
 features = ["full-async", "parallel", "doc-cfg"]
+
+# Optimized sanitizer profile: ASAN/MSAN/TSAN run 10-30x faster at -O2 while
+# retaining line-level debug info and debug assertions.
+[profile.sanitizer]
+inherits = "dev"
+opt-level = 2
+debug = 1

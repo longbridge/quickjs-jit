@@ -4504,7 +4504,7 @@ mod m2_core_opcodes {
 // property load, native callees and a tail call around unboxed Int32 loops.
 // ---------------------------------------------------------------------------
 
-const INT_ARITH_KERNEL: &str = include_str!("../../benchmarks/scripts/quickjs-int-arith.js");
+const INT_ARITH_KERNEL: &str = include_str!("../../../benchmarks/scripts/quickjs-int-arith.js");
 
 #[test]
 fn int_arith_kernel_inner_loop_is_an_unboxed_int32_loop_around_native_calls() {
