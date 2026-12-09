@@ -268,4 +268,65 @@ mod test {
             assert_eq!(i32::from_js(&ctx, array.get(2).unwrap()).unwrap(), 3);
         })
     }
+
+    #[test]
+    fn sort_with_comparator() {
+        test_with(|ctx| {
+            let result: StdString = ctx
+                .eval(
+                    r#"
+                    (() => {
+                      let seed = 7;
+                      const rand = () => (seed = (seed * 1103515245 + 12345) % 2147483648) % 50;
+                      const reference = (a, cmp) => {
+                        const r = a.slice();
+                        for (let i = 1; i < r.length; i++) {
+                          const v = r[i];
+                          let j = i;
+                          while (j > 0 && cmp(r[j - 1], v) > 0) { r[j] = r[j - 1]; j--; }
+                          r[j] = v;
+                        }
+                        return r;
+                      };
+                      const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+                      // Stable for every length around the run and merge boundaries.
+                      for (let n = 0; n < 300; n++) {
+                        const a = Array.from({ length: n }, (_, i) => ({ k: rand(), i }));
+                        const cmp = (x, y) => x.k - y.k;
+                        if (!same(a.slice().sort(cmp), reference(a, cmp))) return "stable " + n;
+                      }
+                      // Sorted and reversed input.
+                      let calls = 0;
+                      const up = Array.from({ length: 1000 }, (_, i) => i);
+                      up.sort((a, b) => (calls++, a - b));
+                      if (!same(up, Array.from({ length: 1000 }, (_, i) => i))) return "sorted";
+                      if (calls !== 999) return "sorted calls " + calls;
+                      const down = up.slice().reverse().sort((a, b) => a - b);
+                      if (!same(down, up)) return "reversed";
+                      // Undefined goes last, holes are removed from the end.
+                      const h = [3, undefined, 1, , 2];
+                      h.sort((a, b) => a - b);
+                      if (!same(h.slice(0, 4), [1, 2, 3, undefined]) || 4 in h || h.length !== 5) return "holes";
+                      // An inconsistent comparator still terminates and keeps every element.
+                      const r = Array.from({ length: 500 }, (_, i) => i);
+                      r.sort(() => rand() - 25);
+                      if (!same(r.slice().sort((a, b) => a - b), Array.from({ length: 500 }, (_, i) => i))) return "inconsistent";
+                      // A throwing comparator propagates and keeps every element.
+                      const t = Array.from({ length: 100 }, (_, i) => 99 - i);
+                      let n = 0;
+                      try {
+                        t.sort((a, b) => { if (++n === 50) throw new Error("x"); return a - b; });
+                        return "no throw";
+                      } catch (e) {
+                        if (e.message !== "x") return "wrong error";
+                      }
+                      if (!same(t.slice().sort((a, b) => a - b), Array.from({ length: 100 }, (_, i) => i))) return "throw lost";
+                      return "ok";
+                    })()
+                    "#,
+                )
+                .unwrap();
+            assert_eq!(result, "ok");
+        })
+    }
 }
