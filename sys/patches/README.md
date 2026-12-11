@@ -242,3 +242,13 @@ comparator takes 1,508 ms instead of 1,707 ms, already sorted input 56 ms
 instead of 258 ms (n - 1 comparisons), reversed input 218 ms instead of
 266 ms. The merge buffer adds one temporary slot array of the element count.
 Typed arrays keep using `rqsort`.
+
+`0037-local-date-offset.patch` makes a local `Date` built from fields
+(`new Date(y, m, d, ...)`, `setHours` and the other local setters) use the time
+zone offset in force at the resulting instant, as ECMA-262 `UTC(t)` asks.
+`set_date_fields` used the offset at the local fields read as UTC, so on DST
+change days the result was off by the change (Sydney `new Date(2026, 3, 5)` at
+01:00). It now takes the offsets a day before and after, keeps the candidate
+instants whose own offset agrees, the earlier one for a repeated time, and the
+offset before the transition for a skipped time. Drop the patch when quickjs-ng
+fixes `set_date_fields` upstream.
