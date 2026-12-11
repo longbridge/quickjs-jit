@@ -2,7 +2,10 @@
 //! the resulting instant (ECMA-262 `UTC(t)`), also on DST change days.
 //!
 //! The C library reads `TZ` once per process, so every case runs in its own
-//! child process with its zone set.
+//! child process with its zone set. Cross targets run under a user-mode
+//! emulator (`CARGO_TARGET_<triple>_RUNNER`) that only wraps the top-level
+//! test binary; a re-executed child cannot start there, so those cases are
+//! skipped instead of failed.
 #![cfg(unix)]
 
 use rquickjs_core::{Context, Runtime};
@@ -10,6 +13,7 @@ use std::{env, process::Command};
 
 const CHILD_ENV: &str = "QUICKJS_LOCAL_DATE_CASE";
 const TEST_NAME: &str = "local_date_fields_use_offset_at_result";
+const CHILD_STARTED: &str = "local-date-child-started";
 
 const CASES: &[(&str, &str, &str)] = &[
     // DST ended 2026-04-05 03:00 local: midnight is still in daylight time.
@@ -39,6 +43,7 @@ const CASES: &[(&str, &str, &str)] = &[
 #[test]
 fn local_date_fields_use_offset_at_result() {
     if let Ok(index) = env::var(CHILD_ENV) {
+        println!("{CHILD_STARTED}");
         let (zone, source, expected) = CASES[index.parse::<usize>().unwrap()];
         let runtime = Runtime::new().unwrap();
         let context = Context::full(&runtime).unwrap();
@@ -50,13 +55,28 @@ fn local_date_fields_use_offset_at_result() {
 
     let exe = env::current_exe().unwrap();
     let mut failures = Vec::new();
+    let mut ran = 0;
     for (index, (zone, source, _)) in CASES.iter().enumerate() {
-        let output = Command::new(&exe)
+        let output = match Command::new(&exe)
             .args(["--exact", TEST_NAME, "--test-threads=1", "--nocapture"])
             .env(CHILD_ENV, index.to_string())
             .env("TZ", zone)
             .output()
-            .unwrap();
+        {
+            Ok(output) => output,
+            Err(err) => {
+                eprintln!("skipped TZ={zone} {source}: cannot start child: {err}");
+                continue;
+            }
+        };
+        if !String::from_utf8_lossy(&output.stdout).contains(CHILD_STARTED) {
+            eprintln!(
+                "skipped TZ={zone} {source}: child did not start\n{}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+            continue;
+        }
+        ran += 1;
         if !output.status.success() {
             failures.push(format!(
                 "TZ={zone} {source}\n{}{}",
@@ -66,4 +86,7 @@ fn local_date_fields_use_offset_at_result() {
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+    if ran == 0 {
+        eprintln!("no case ran: this target cannot re-execute the test binary");
+    }
 }
