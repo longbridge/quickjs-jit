@@ -1055,6 +1055,44 @@ fn automatic_closure_creation_unprofitable(
             .any(|instruction| matches!(instruction.opcode().name(), "fclosure" | "fclosure8"))
 }
 
+/// Bytecode bytes at or below which a loop-free, call-free function stays
+/// interpreted under automatic tiering.
+#[cfg(all(feature = "compiler", not(target_family = "wasm")))]
+const AUTOMATIC_TINY_LEAF_BYTES: usize = 32;
+
+/// A tiny straight-line leaf (`e => e.salary >= 70000`) runs a handful of
+/// opcodes per call. Entering native code costs a frame setup, a root-call
+/// publication and the exit protocol, which is more than the interpreter
+/// spends on the whole body: mapfilter's array-builtin callbacks ran 1.7x
+/// slower with 22M native entries. Neither tier can win back that entry cost
+/// without loops to amortize it or calls to collapse, so automatic tiering
+/// keeps such functions interpreted. Explicit policies still compile them.
+#[cfg(all(feature = "compiler", not(target_family = "wasm")))]
+fn automatic_tiny_leaf_unprofitable(
+    config: &JitConfig,
+    verified: &bytecode::VerifiedFunction,
+) -> bool {
+    #[cfg(feature = "test-support")]
+    if config.force_optimized() {
+        return false;
+    }
+    if config.tier_policy() != JitTierPolicy::Automatic
+        || verified.snapshot().bytecode().len() > AUTOMATIC_TINY_LEAF_BYTES
+    {
+        return false;
+    }
+    let graph = verified.control_flow_graph();
+    let has_loop = graph
+        .blocks()
+        .iter()
+        .any(|block| graph.is_loop_header(block.start_pc()));
+    let has_call = verified.instructions().iter().any(|instruction| {
+        let name = instruction.opcode().name();
+        name.starts_with("call") || name.starts_with("tail_call") || name == "apply"
+    });
+    !has_loop && !has_call
+}
+
 /// Opcodes Tier 1 has compiled since roadmap P2, each with the reason
 /// automatic tiering rejected it at 0.12.9. Their helper-bridged Baselines
 /// are shorter than native entry bookkeeping in host UI code (gpui-shell's
@@ -3885,6 +3923,17 @@ unsafe impl rquickjs_core::runtime::JitBackend for ProductionBackend {
                 key,
                 runtime::Tier::Baseline,
                 bytecode::FallbackReason::ClosureFrame,
+            );
+            self.feedback_disabled.insert(key);
+            self.clear_failed_request(key);
+            self.maintenance();
+            return;
+        }
+        if automatic_tiny_leaf_unprofitable(&self.config, &verified) {
+            self.coordinator.reject_tier1(
+                key,
+                runtime::Tier::Baseline,
+                bytecode::FallbackReason::UnsupportedOpcode,
             );
             self.feedback_disabled.insert(key);
             self.clear_failed_request(key);
