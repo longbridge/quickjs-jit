@@ -1,8 +1,8 @@
 diff --git a/quickjs.c b/quickjs.c
-index 48bbb98..cfc8a94 100644
+index 9761d8e..b2ba613 100644
 --- a/quickjs.c
 +++ b/quickjs.c
-@@ -2797,6 +2797,14 @@ static uint32_t qjsjit_feedback_type(JSValueConst value)
+@@ -2793,6 +2793,14 @@ static uint32_t qjsjit_feedback_type(JSValueConst value)
      }
  }
  
@@ -17,7 +17,7 @@ index 48bbb98..cfc8a94 100644
  static void qjsjit_record_feedback(JSRuntime *rt, JSFunctionBytecode *b,
                                     uint32_t kind, uint32_t pc,
                                     uint32_t slot, const uint32_t *types,
-@@ -2829,7 +2837,10 @@ static void qjsjit_record_binary_feedback(JSRuntime *rt, JSFunctionBytecode *b,
+@@ -2825,7 +2833,10 @@ static void qjsjit_record_binary_feedback(JSRuntime *rt, JSFunctionBytecode *b,
                                            JSValueConst result)
  {
      uint32_t types[3], flags = 0;
@@ -29,7 +29,7 @@ index 48bbb98..cfc8a94 100644
      types[0] = lhs_type;
      types[1] = rhs_type;
      types[2] = qjsjit_feedback_type(result);
-@@ -23019,13 +23030,14 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -23039,13 +23050,14 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
              {
                  JSValue op1, op2;
  #ifdef CONFIG_JIT_ABI
@@ -47,7 +47,7 @@ index 48bbb98..cfc8a94 100644
  #endif
                  if (likely(JS_VALUE_IS_BOTH_INT(op1, op2))) {
                      int64_t r;
-@@ -23060,9 +23072,10 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -23080,9 +23092,10 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
                      sp--;
                  }
  #ifdef CONFIG_JIT_ABI
@@ -61,7 +61,7 @@ index 48bbb98..cfc8a94 100644
  #endif
              }
              BREAK;
-@@ -23113,13 +23126,14 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -23133,13 +23146,14 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
              {
                  JSValue op1, op2;
  #ifdef CONFIG_JIT_ABI
@@ -79,7 +79,7 @@ index 48bbb98..cfc8a94 100644
  #endif
                  if (likely(JS_VALUE_IS_BOTH_INT(op1, op2))) {
                      int64_t r;
-@@ -23153,9 +23167,10 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -23173,9 +23187,10 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
                      sp--;
                  }
  #ifdef CONFIG_JIT_ABI
@@ -93,7 +93,7 @@ index 48bbb98..cfc8a94 100644
  #endif
              }
              BREAK;
-@@ -23164,13 +23179,14 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -23184,13 +23199,14 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
                  JSValue op1, op2;
                  double d;
  #ifdef CONFIG_JIT_ABI
@@ -111,7 +111,7 @@ index 48bbb98..cfc8a94 100644
  #endif
                  if (likely(JS_VALUE_IS_BOTH_INT(op1, op2))) {
                      int32_t v1, v2;
-@@ -23214,9 +23230,10 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -23234,9 +23250,10 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
                      sp--;
                  }
  #ifdef CONFIG_JIT_ABI
@@ -125,7 +125,7 @@ index 48bbb98..cfc8a94 100644
  #endif
              }
              BREAK;
-@@ -23224,13 +23241,14 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -23244,13 +23261,14 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
              {
                  JSValue op1, op2;
  #ifdef CONFIG_JIT_ABI
@@ -143,7 +143,7 @@ index 48bbb98..cfc8a94 100644
  #endif
                  if (likely(JS_VALUE_IS_BOTH_INT(op1, op2))) {
                      int v1, v2;
-@@ -23262,9 +23280,10 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -23282,9 +23300,10 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
                      sp--;
                  }
  #ifdef CONFIG_JIT_ABI
@@ -157,7 +157,7 @@ index 48bbb98..cfc8a94 100644
  #endif
              }
              BREAK;
-@@ -23615,14 +23634,18 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -23635,14 +23654,18 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
              BREAK;
  
  #ifdef CONFIG_JIT_ABI

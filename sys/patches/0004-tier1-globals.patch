@@ -36,10 +36,10 @@ index 2ac330b..383b400 100644
  #define QJSJIT_RUNTIME_FIELD_FRAME(field)                                   \
      JSJitHelperStatus (*field)(JSJitExecFrame *frame)
 diff --git a/quickjs.c b/quickjs.c
-index 5888e37..40b0db5 100644
+index 09b88d4..1e2f4c2 100644
 --- a/quickjs.c
 +++ b/quickjs.c
-@@ -20004,6 +20004,34 @@ JSJitHelperStatus JS_JitHelperToPropKey(
+@@ -20024,6 +20024,34 @@ JSJitHelperStatus JS_JitHelperToPropKey(
          return qjsjit_finish_output(frame, out);
      }
  }

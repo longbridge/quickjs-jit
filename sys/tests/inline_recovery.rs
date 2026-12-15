@@ -102,21 +102,20 @@ const NATIVE_FIXTURE: &str = r#"
 static JSJitFunctionSnapshot *outer_snapshot, *callee_snapshot;
 static unsigned call_pc, call_next, add_pc, entries, releases, scenario, polls;
 static JSJitFunctionSnapshot *middle_snapshot;
-static int cancel_entry(JSRuntime *rt, void *opaque) { return 1; }
-static int count_entry(JSRuntime *rt, void *opaque)
+static int cancel_entry(JSContext *ctx, void *opaque) { return 1; }
+static int count_entry(JSContext *ctx, void *opaque)
 {
-    JSContext *ctx = opaque;
     polls++;
     ctx->interrupt_counter = 1;
     return 0;
 }
-static int invalidate_entry(JSRuntime *rt, void *opaque)
+static int invalidate_entry(JSContext *ctx, void *opaque)
 {
     JSJitExecFrame *root = opaque;
     polls++;
     assert(JS_JitInvalidateFunction(root->ctx, root->arg_buf[0]) == JS_JIT_BACKEND_OK);
     if (scenario == 15)
-        assert(JS_JitInvalidateFunction(root->ctx, rt->current_stack_frame->cur_func) == JS_JIT_BACKEND_OK);
+        assert(JS_JitInvalidateFunction(root->ctx, ctx->rt->current_stack_frame->cur_func) == JS_JIT_BACKEND_OK);
     return 0;
 }
 
