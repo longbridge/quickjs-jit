@@ -1,8 +1,8 @@
 diff --git a/quickjs.c b/quickjs.c
-index 133831f..592ffa3 100644
+index 10d6b3b..f00e432 100644
 --- a/quickjs.c
 +++ b/quickjs.c
-@@ -49689,6 +49689,54 @@ exception:
+@@ -49788,6 +49788,54 @@ exception:
      return 0;
  }
  
@@ -57,7 +57,7 @@ index 133831f..592ffa3 100644
  static JSValue js_array_sort(JSContext *ctx, JSValueConst this_val,
                               int argc, JSValueConst *argv)
  {
-@@ -49733,7 +49781,13 @@ static JSValue js_array_sort(JSContext *ctx, JSValueConst this_val,
+@@ -49832,7 +49880,13 @@ static JSValue js_array_sort(JSContext *ctx, JSValueConst this_val,
          array[pos].pos = i;
          pos++;
      }

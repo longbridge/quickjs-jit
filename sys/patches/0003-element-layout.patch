@@ -53,10 +53,10 @@ index 545fb87..2ac330b 100644
  
  typedef struct JSJitHelperCounters {
 diff --git a/quickjs.c b/quickjs.c
-index 08cf2bc..5888e37 100644
+index dcb89f6..09b88d4 100644
 --- a/quickjs.c
 +++ b/quickjs.c
-@@ -2646,8 +2646,84 @@ static uint64_t qjsjit_abi_info_layout(void)
+@@ -2642,8 +2642,84 @@ static uint64_t qjsjit_abi_info_layout(void)
                                exit_layout_fingerprint);
      hash = QJSJIT_LAYOUT_FIELD(hash, JSJitABIInfo,
                                 runtime_api_layout_fingerprint);
@@ -143,7 +143,7 @@ index 08cf2bc..5888e37 100644
  }
  
  static uint64_t qjsjit_value_layout(void)
-@@ -3198,6 +3274,8 @@ int JS_GetJitABIInfo(JSJitABIInfo *out)
+@@ -3194,6 +3270,8 @@ int JS_GetJitABIInfo(JSJitABIInfo *out)
      info.exit_layout_fingerprint = qjsjit_exit_layout();
      info.runtime_api_layout_fingerprint = qjsjit_runtime_api_layout();
      info.helper_table_fingerprint = QJSJIT_GENERATED_HELPER_FINGERPRINT;
@@ -152,7 +152,7 @@ index 08cf2bc..5888e37 100644
  
      build_fingerprint = qjsjit_hash_u64(UINT64_C(0xcbf29ce484222325),
                                          info.source_revision);
-@@ -3225,8 +3303,10 @@ int JS_GetJitABIInfo(JSJitABIInfo *out)
+@@ -3221,8 +3299,10 @@ int JS_GetJitABIInfo(JSJitABIInfo *out)
                                          info.exit_layout_fingerprint);
      build_fingerprint = qjsjit_hash_u64(
          build_fingerprint, info.runtime_api_layout_fingerprint);

@@ -1992,8 +1992,8 @@ mod production_osr_validation_tests {
         frame: *mut qjs::JSJitExecFrame,
     ) -> qjs::JSJitExit {
         let frame = unsafe { &mut *frame };
-        let case = unsafe { (*frame.arg_buf).u.int32 };
-        unsafe { (*frame.var_buf).u.int32 += 1 };
+        let case = unsafe { (*frame.arg_buf).u.uint64 as i32 };
+        unsafe { (*frame.var_buf).u.uint64 = ((*frame.var_buf).u.uint64 as i32 + 1) as u32 as u64 };
         frame.pc = unsafe { frame.bytecode_start.add(2) };
         match case {
             6 => frame.arg_buf = core::ptr::NonNull::dangling().as_ptr(),
@@ -2124,7 +2124,7 @@ mod production_osr_validation_tests {
                     rejected.kind,
                     qjs::JSJitExitKind_JS_JIT_EXIT_RETRY_INTERPRETER
                 );
-                assert_eq!(unsafe { locals[0].u.int32 }, 0);
+                assert_eq!(unsafe { locals[0].u.uint64 as i32 }, 0);
                 assert_eq!(bytes(&frame), rejected_before);
                 assert!(!unsafe { qjs::JS_HasException(frame.ctx) });
                 frame.frame_cookie = 9;
@@ -2140,7 +2140,11 @@ mod production_osr_validation_tests {
                 }
 
                 let exit = unsafe { production_entry_trampoline(&mut frame) };
-                assert_eq!(unsafe { locals[0].u.int32 }, 1, "native effect runs once");
+                assert_eq!(
+                    unsafe { locals[0].u.uint64 as i32 },
+                    1,
+                    "native effect runs once"
+                );
                 assert_eq!(
                     bytes(&frame),
                     bytes(&expected_frame),
@@ -2597,7 +2601,12 @@ impl ProductionBackend {
     /// the bounded profitability trial is over (or cannot run without
     /// baseline samples), or its baseline artifact is installed and the
     /// optimizing tier is terminally blacklisted, so neither hot counts nor
-    /// baseline timing feed a pending promotion. Hot counts, call feedback
+    /// baseline timing feed a pending promotion. A baseline whose optimizing
+    /// trial is deferred (`Cold` with a kept snapshot in `tier2_deferred`) is
+    /// granted too: the deferred trial is re-checked by maintenance, which
+    /// invalidates every grant first, so sampling it once per grant only
+    /// delays the re-check. Without this, small hot callees stayed on the
+    /// per-call enter/exit path and ran slower than the interpreter. Hot counts, call feedback
     /// and timing are then only sampled on the full call that renews each
     /// fast-entry grant.
     fn fast_entry_steady(&self, key: runtime::FunctionKey) -> Option<runtime::Tier> {
@@ -2616,13 +2625,16 @@ impl ProductionBackend {
             runtime::Tier::Baseline => {
                 // Baseline-only refresh probing consumes every hot event.
                 self.config.tier_policy() != JitTierPolicy::BaselineOnly
-                    && optimizing == runtime::CompileState::Blacklisted
+                    && (optimizing == runtime::CompileState::Blacklisted
+                        || (optimizing == runtime::CompileState::Cold
+                            && self.tier2_deferred.contains_key(&key)))
                     && matches!(
                         self.coordinator.tier_state(key, runtime::Tier::Baseline),
                         runtime::CompileState::Installed(_)
                     )
                     && !self.optimizing_requested.contains(&key)
-                    && !self.optimizing_snapshots.contains_key(&key)
+                    && (!self.optimizing_snapshots.contains_key(&key)
+                        || self.tier2_deferred.contains_key(&key))
             }
         };
         steady.then_some(tier)

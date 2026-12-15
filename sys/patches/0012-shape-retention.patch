@@ -1,8 +1,8 @@
 diff --git a/quickjs.c b/quickjs.c
-index 20d30b6..48bbb98 100644
+index 7bd7f52..9761d8e 100644
 --- a/quickjs.c
 +++ b/quickjs.c
-@@ -591,9 +591,23 @@ enum {
+@@ -593,9 +593,23 @@ enum {
     enough to call the interrupt callback often. */
  #define JS_INTERRUPT_COUNTER_INIT 10000
  
@@ -37,7 +37,7 @@ index 20d30b6..48bbb98 100644
  static int js_shape_prepare_update(JSContext *ctx, JSObject *p,
                                     JSShapeProperty **pprs);
  static int init_shape_hash(JSRuntime *rt);
-@@ -2926,6 +2944,11 @@ static void qjsjit_record_property_feedback(JSRuntime *rt,
+@@ -2922,6 +2940,11 @@ static void qjsjit_record_property_feedback(JSRuntime *rt,
      if (rt->jit_suspended || b->jit_feedback_disabled || !vtable || !vtable->record_feedback || !receiver || !owner ||
          !shape_property || !property || qjsjit_ensure_function_identity(rt, b))
          return;
@@ -49,7 +49,7 @@ index 20d30b6..48bbb98 100644
      types[0] = JS_JIT_VALUE_OBJECT;
      types[1] = qjsjit_feedback_type(value);
      memset(&event, 0, sizeof(event));
-@@ -3430,6 +3453,13 @@ int JS_SetJitBackend(JSRuntime *rt, const JSJitBackendVTable *vtable,
+@@ -3426,6 +3449,13 @@ int JS_SetJitBackend(JSRuntime *rt, const JSJitBackendVTable *vtable,
          qjsjit_discard_cached_entry(rt);
          rt->jit_backend_vtable = NULL;
          rt->jit_backend_opaque = NULL;
@@ -63,7 +63,7 @@ index 20d30b6..48bbb98 100644
          rt->jit_suspended = 0;
          if (old_vtable->runtime_detach)
              old_vtable->runtime_detach(old_opaque, rt);
-@@ -4024,6 +4054,10 @@ static inline void set_value(JSContext *ctx, JSValue *pval, JSValue new_val)
+@@ -4021,6 +4051,10 @@ static inline void set_value(JSContext *ctx, JSValue *pval, JSValue new_val)
  void JS_SetClassProto(JSContext *ctx, JSClassID class_id, JSValue obj)
  {
      assert(class_id < ctx->rt->class_count);
@@ -74,7 +74,7 @@ index 20d30b6..48bbb98 100644
      set_value(ctx, &ctx->class_proto[class_id], obj);
  }
  
-@@ -4102,6 +4136,16 @@ static void JS_MarkContext(JSRuntime *rt, JSContext *ctx,
+@@ -4099,6 +4133,16 @@ static void JS_MarkContext(JSRuntime *rt, JSContext *ctx,
      JS_MarkValue(rt, ctx->function_ctor, mark_func);
      JS_MarkValue(rt, ctx->function_proto, mark_func);
  
@@ -91,7 +91,7 @@ index 20d30b6..48bbb98 100644
      if (ctx->array_shape)
          mark_func(rt, &ctx->array_shape->header);
  
-@@ -4185,6 +4229,9 @@ void JS_FreeContext(JSContext *ctx)
+@@ -4182,6 +4226,9 @@ void JS_FreeContext(JSContext *ctx)
      JS_FreeValue(ctx, ctx->function_ctor);
      JS_FreeValue(ctx, ctx->function_proto);
  
@@ -101,7 +101,7 @@ index 20d30b6..48bbb98 100644
      js_free_shape_null(ctx->rt, ctx->array_shape);
      js_free_shape_null(ctx->rt, ctx->arguments_shape);
      js_free_shape_null(ctx->rt, ctx->mapped_arguments_shape);
-@@ -6917,6 +6964,80 @@ static void js_free_shape_null(JSRuntime *rt, JSShape *sh)
+@@ -6924,6 +6971,80 @@ static void js_free_shape_null(JSRuntime *rt, JSShape *sh)
          js_free_shape(rt, sh);
  }
  

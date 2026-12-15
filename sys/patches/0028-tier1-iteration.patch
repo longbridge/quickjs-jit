@@ -55,10 +55,10 @@ index 67d4b68..6bd0eb5 100644
  #define JS_JIT_FEEDBACK_ARRAY_LENGTH (1U << 7)
  #define JS_JIT_FEEDBACK_ARRAY_EXOTIC (1U << 8)
 diff --git a/quickjs.c b/quickjs.c
-index ef199d3..1f9e056 100644
+index 13d12c8..868c9c3 100644
 --- a/quickjs.c
 +++ b/quickjs.c
-@@ -21156,6 +21156,124 @@ static no_inline JSJitExit qjsjit_call_root_entry(JSRuntime *rt,
+@@ -21176,6 +21176,124 @@ static no_inline JSJitExit qjsjit_call_root_entry(JSRuntime *rt,
      return exit;
  }
  
@@ -183,7 +183,7 @@ index ef199d3..1f9e056 100644
  #endif
  
  #ifdef CONFIG_JIT_ABI
-@@ -64528,6 +64646,57 @@ const JSJitArrayAPI *JS_JitGetArrayAPI(uint32_t version)
+@@ -64649,6 +64767,57 @@ const JSJitArrayAPI *JS_JitGetArrayAPI(uint32_t version)
      };
      return version == QJSJIT_ARRAY_API_VERSION ? &api : NULL;
  }

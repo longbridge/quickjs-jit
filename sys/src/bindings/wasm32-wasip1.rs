@@ -1098,6 +1098,9 @@ unsafe extern "C" {
     ) -> JSValue;
 }
 unsafe extern "C" {
+    pub fn JS_GetPropertyValue(ctx: *mut JSContext, this_obj: JSValue, prop: JSValue) -> JSValue;
+}
+unsafe extern "C" {
     pub fn JS_SetProperty(
         ctx: *mut JSContext,
         this_obj: JSValue,
@@ -1127,6 +1130,15 @@ unsafe extern "C" {
         this_obj: JSValue,
         prop: *const ::core::ffi::c_char,
         val: JSValue,
+    ) -> ::core::ffi::c_int;
+}
+unsafe extern "C" {
+    pub fn JS_SetPropertyValue(
+        ctx: *mut JSContext,
+        this_obj: JSValue,
+        prop: JSValue,
+        val: JSValue,
+        flags: ::core::ffi::c_int,
     ) -> ::core::ffi::c_int;
 }
 unsafe extern "C" {
@@ -1514,6 +1526,12 @@ unsafe extern "C" {
         is_global: bool,
     ) -> JSValue;
 }
+unsafe extern "C" {
+    pub fn JS_NewPrivateSymbol(
+        ctx: *mut JSContext,
+        description: *const ::core::ffi::c_char,
+    ) -> JSValue;
+}
 pub const JSPromiseHookType_JS_PROMISE_HOOK_INIT: JSPromiseHookType = 0;
 pub const JSPromiseHookType_JS_PROMISE_HOOK_BEFORE: JSPromiseHookType = 1;
 pub const JSPromiseHookType_JS_PROMISE_HOOK_AFTER: JSPromiseHookType = 2;
@@ -1553,7 +1571,7 @@ unsafe extern "C" {
 }
 pub type JSInterruptHandler = ::core::option::Option<
     unsafe extern "C" fn(
-        rt: *mut JSRuntime,
+        ctx: *mut JSContext,
         opaque: *mut ::core::ffi::c_void,
     ) -> ::core::ffi::c_int,
 >;
@@ -1599,6 +1617,16 @@ pub type JSModuleLoaderFunc = ::core::option::Option<
         opaque: *mut ::core::ffi::c_void,
     ) -> *mut JSModuleDef,
 >;
+pub type JSDynamicImportFunc = ::core::option::Option<
+    unsafe extern "C" fn(
+        ctx: *mut JSContext,
+        basename: *const ::core::ffi::c_char,
+        filename: *const ::core::ffi::c_char,
+        token: JSValue,
+        attributes: JSValue,
+        opaque: *mut ::core::ffi::c_void,
+    ),
+>;
 pub type JSModuleLoaderFunc2 = ::core::option::Option<
     unsafe extern "C" fn(
         ctx: *mut JSContext,
@@ -1632,7 +1660,22 @@ unsafe extern "C" {
     );
 }
 unsafe extern "C" {
+    pub fn JS_SetDynamicImportFunc(
+        rt: *mut JSRuntime,
+        func: JSDynamicImportFunc,
+        opaque: *mut ::core::ffi::c_void,
+    );
+}
+unsafe extern "C" {
     pub fn JS_SetModuleNormalizeFunc2(rt: *mut JSRuntime, module_normalize: JSModuleNormalizeFunc2);
+}
+unsafe extern "C" {
+    pub fn JS_FinishDynamicImport(
+        ctx: *mut JSContext,
+        token: JSValue,
+        promise: JSValue,
+        exception: JSValue,
+    ) -> ::core::ffi::c_int;
 }
 unsafe extern "C" {
     pub fn JS_GetImportMeta(ctx: *mut JSContext, m: *mut JSModuleDef) -> JSValue;
@@ -1744,6 +1787,7 @@ unsafe extern "C" {
         ctx: *mut JSContext,
         basename: *const ::core::ffi::c_char,
         filename: *const ::core::ffi::c_char,
+        attributes: JSValue,
     ) -> JSValue;
 }
 pub const JSCFunctionEnum_JS_CFUNC_generic: JSCFunctionEnum = 0;
@@ -4329,147 +4373,146 @@ pub const JS_ATOM_input: _bindgen_ty_5 = 96;
 pub const JS_ATOM_defineProperties: _bindgen_ty_5 = 97;
 pub const JS_ATOM_apply: _bindgen_ty_5 = 98;
 pub const JS_ATOM_join: _bindgen_ty_5 = 99;
-pub const JS_ATOM_concat: _bindgen_ty_5 = 100;
-pub const JS_ATOM_split: _bindgen_ty_5 = 101;
-pub const JS_ATOM_construct: _bindgen_ty_5 = 102;
-pub const JS_ATOM_getPrototypeOf: _bindgen_ty_5 = 103;
-pub const JS_ATOM_setPrototypeOf: _bindgen_ty_5 = 104;
-pub const JS_ATOM_isExtensible: _bindgen_ty_5 = 105;
-pub const JS_ATOM_preventExtensions: _bindgen_ty_5 = 106;
-pub const JS_ATOM_has: _bindgen_ty_5 = 107;
-pub const JS_ATOM_deleteProperty: _bindgen_ty_5 = 108;
-pub const JS_ATOM_defineProperty: _bindgen_ty_5 = 109;
-pub const JS_ATOM_getOwnPropertyDescriptor: _bindgen_ty_5 = 110;
-pub const JS_ATOM_ownKeys: _bindgen_ty_5 = 111;
-pub const JS_ATOM_add: _bindgen_ty_5 = 112;
-pub const JS_ATOM_done: _bindgen_ty_5 = 113;
-pub const JS_ATOM_next: _bindgen_ty_5 = 114;
-pub const JS_ATOM_values: _bindgen_ty_5 = 115;
-pub const JS_ATOM_source: _bindgen_ty_5 = 116;
-pub const JS_ATOM_flags: _bindgen_ty_5 = 117;
-pub const JS_ATOM_global: _bindgen_ty_5 = 118;
-pub const JS_ATOM_unicode: _bindgen_ty_5 = 119;
-pub const JS_ATOM_raw: _bindgen_ty_5 = 120;
-pub const JS_ATOM_rawJSON: _bindgen_ty_5 = 121;
-pub const JS_ATOM_new_target: _bindgen_ty_5 = 122;
-pub const JS_ATOM_this_active_func: _bindgen_ty_5 = 123;
-pub const JS_ATOM_home_object: _bindgen_ty_5 = 124;
-pub const JS_ATOM_computed_field: _bindgen_ty_5 = 125;
-pub const JS_ATOM_static_computed_field: _bindgen_ty_5 = 126;
-pub const JS_ATOM_class_fields_init: _bindgen_ty_5 = 127;
-pub const JS_ATOM_brand: _bindgen_ty_5 = 128;
-pub const JS_ATOM_hash_constructor: _bindgen_ty_5 = 129;
-pub const JS_ATOM_as: _bindgen_ty_5 = 130;
-pub const JS_ATOM_from: _bindgen_ty_5 = 131;
-pub const JS_ATOM_fromAsync: _bindgen_ty_5 = 132;
-pub const JS_ATOM_meta: _bindgen_ty_5 = 133;
-pub const JS_ATOM__default_: _bindgen_ty_5 = 134;
-pub const JS_ATOM__star_: _bindgen_ty_5 = 135;
-pub const JS_ATOM_Module: _bindgen_ty_5 = 136;
-pub const JS_ATOM_then: _bindgen_ty_5 = 137;
-pub const JS_ATOM_resolve: _bindgen_ty_5 = 138;
-pub const JS_ATOM_reject: _bindgen_ty_5 = 139;
-pub const JS_ATOM_promise: _bindgen_ty_5 = 140;
-pub const JS_ATOM_proxy: _bindgen_ty_5 = 141;
-pub const JS_ATOM_revoke: _bindgen_ty_5 = 142;
-pub const JS_ATOM_async: _bindgen_ty_5 = 143;
-pub const JS_ATOM_exec: _bindgen_ty_5 = 144;
-pub const JS_ATOM_groups: _bindgen_ty_5 = 145;
-pub const JS_ATOM_indices: _bindgen_ty_5 = 146;
-pub const JS_ATOM_status: _bindgen_ty_5 = 147;
-pub const JS_ATOM_reason: _bindgen_ty_5 = 148;
-pub const JS_ATOM_globalThis: _bindgen_ty_5 = 149;
-pub const JS_ATOM_bigint: _bindgen_ty_5 = 150;
-pub const JS_ATOM_not_equal: _bindgen_ty_5 = 151;
-pub const JS_ATOM_timed_out: _bindgen_ty_5 = 152;
-pub const JS_ATOM_ok: _bindgen_ty_5 = 153;
-pub const JS_ATOM_toJSON: _bindgen_ty_5 = 154;
-pub const JS_ATOM_maxByteLength: _bindgen_ty_5 = 155;
-pub const JS_ATOM_zip: _bindgen_ty_5 = 156;
-pub const JS_ATOM_zipKeyed: _bindgen_ty_5 = 157;
-pub const JS_ATOM_Object: _bindgen_ty_5 = 158;
-pub const JS_ATOM_Array: _bindgen_ty_5 = 159;
-pub const JS_ATOM_Error: _bindgen_ty_5 = 160;
-pub const JS_ATOM_Number: _bindgen_ty_5 = 161;
-pub const JS_ATOM_String: _bindgen_ty_5 = 162;
-pub const JS_ATOM_Boolean: _bindgen_ty_5 = 163;
-pub const JS_ATOM_Symbol: _bindgen_ty_5 = 164;
-pub const JS_ATOM_Arguments: _bindgen_ty_5 = 165;
-pub const JS_ATOM_Math: _bindgen_ty_5 = 166;
-pub const JS_ATOM_JSON: _bindgen_ty_5 = 167;
-pub const JS_ATOM_Date: _bindgen_ty_5 = 168;
-pub const JS_ATOM_Function: _bindgen_ty_5 = 169;
-pub const JS_ATOM_GeneratorFunction: _bindgen_ty_5 = 170;
-pub const JS_ATOM_ForInIterator: _bindgen_ty_5 = 171;
-pub const JS_ATOM_RegExp: _bindgen_ty_5 = 172;
-pub const JS_ATOM_ArrayBuffer: _bindgen_ty_5 = 173;
-pub const JS_ATOM_SharedArrayBuffer: _bindgen_ty_5 = 174;
-pub const JS_ATOM_Uint8ClampedArray: _bindgen_ty_5 = 175;
-pub const JS_ATOM_Int8Array: _bindgen_ty_5 = 176;
-pub const JS_ATOM_Uint8Array: _bindgen_ty_5 = 177;
-pub const JS_ATOM_Int16Array: _bindgen_ty_5 = 178;
-pub const JS_ATOM_Uint16Array: _bindgen_ty_5 = 179;
-pub const JS_ATOM_Int32Array: _bindgen_ty_5 = 180;
-pub const JS_ATOM_Uint32Array: _bindgen_ty_5 = 181;
-pub const JS_ATOM_BigInt64Array: _bindgen_ty_5 = 182;
-pub const JS_ATOM_BigUint64Array: _bindgen_ty_5 = 183;
-pub const JS_ATOM_Float16Array: _bindgen_ty_5 = 184;
-pub const JS_ATOM_Float32Array: _bindgen_ty_5 = 185;
-pub const JS_ATOM_Float64Array: _bindgen_ty_5 = 186;
-pub const JS_ATOM_DataView: _bindgen_ty_5 = 187;
-pub const JS_ATOM_BigInt: _bindgen_ty_5 = 188;
-pub const JS_ATOM_WeakRef: _bindgen_ty_5 = 189;
-pub const JS_ATOM_FinalizationRegistry: _bindgen_ty_5 = 190;
-pub const JS_ATOM_Map: _bindgen_ty_5 = 191;
-pub const JS_ATOM_Set: _bindgen_ty_5 = 192;
-pub const JS_ATOM_WeakMap: _bindgen_ty_5 = 193;
-pub const JS_ATOM_WeakSet: _bindgen_ty_5 = 194;
-pub const JS_ATOM_Iterator: _bindgen_ty_5 = 195;
-pub const JS_ATOM_IteratorConcat: _bindgen_ty_5 = 196;
-pub const JS_ATOM_IteratorHelper: _bindgen_ty_5 = 197;
-pub const JS_ATOM_IteratorWrap: _bindgen_ty_5 = 198;
-pub const JS_ATOM_Map_Iterator: _bindgen_ty_5 = 199;
-pub const JS_ATOM_Set_Iterator: _bindgen_ty_5 = 200;
-pub const JS_ATOM_Array_Iterator: _bindgen_ty_5 = 201;
-pub const JS_ATOM_String_Iterator: _bindgen_ty_5 = 202;
-pub const JS_ATOM_RegExp_String_Iterator: _bindgen_ty_5 = 203;
-pub const JS_ATOM_Generator: _bindgen_ty_5 = 204;
-pub const JS_ATOM_Proxy: _bindgen_ty_5 = 205;
-pub const JS_ATOM_Promise: _bindgen_ty_5 = 206;
-pub const JS_ATOM_PromiseResolveFunction: _bindgen_ty_5 = 207;
-pub const JS_ATOM_PromiseRejectFunction: _bindgen_ty_5 = 208;
-pub const JS_ATOM_AsyncFunction: _bindgen_ty_5 = 209;
-pub const JS_ATOM_AsyncFunctionResolve: _bindgen_ty_5 = 210;
-pub const JS_ATOM_AsyncFunctionReject: _bindgen_ty_5 = 211;
-pub const JS_ATOM_AsyncGeneratorFunction: _bindgen_ty_5 = 212;
-pub const JS_ATOM_AsyncGenerator: _bindgen_ty_5 = 213;
-pub const JS_ATOM_EvalError: _bindgen_ty_5 = 214;
-pub const JS_ATOM_RangeError: _bindgen_ty_5 = 215;
-pub const JS_ATOM_ReferenceError: _bindgen_ty_5 = 216;
-pub const JS_ATOM_SyntaxError: _bindgen_ty_5 = 217;
-pub const JS_ATOM_TypeError: _bindgen_ty_5 = 218;
-pub const JS_ATOM_URIError: _bindgen_ty_5 = 219;
-pub const JS_ATOM_InternalError: _bindgen_ty_5 = 220;
-pub const JS_ATOM_DOMException: _bindgen_ty_5 = 221;
-pub const JS_ATOM_CallSite: _bindgen_ty_5 = 222;
-pub const JS_ATOM_DisposableStack: _bindgen_ty_5 = 223;
-pub const JS_ATOM_AsyncDisposableStack: _bindgen_ty_5 = 224;
-pub const JS_ATOM_SuppressedError: _bindgen_ty_5 = 225;
-pub const JS_ATOM_Private_brand: _bindgen_ty_5 = 226;
-pub const JS_ATOM_Symbol_toPrimitive: _bindgen_ty_5 = 227;
-pub const JS_ATOM_Symbol_iterator: _bindgen_ty_5 = 228;
-pub const JS_ATOM_Symbol_match: _bindgen_ty_5 = 229;
-pub const JS_ATOM_Symbol_matchAll: _bindgen_ty_5 = 230;
-pub const JS_ATOM_Symbol_replace: _bindgen_ty_5 = 231;
-pub const JS_ATOM_Symbol_search: _bindgen_ty_5 = 232;
-pub const JS_ATOM_Symbol_split: _bindgen_ty_5 = 233;
-pub const JS_ATOM_Symbol_toStringTag: _bindgen_ty_5 = 234;
-pub const JS_ATOM_Symbol_isConcatSpreadable: _bindgen_ty_5 = 235;
-pub const JS_ATOM_Symbol_hasInstance: _bindgen_ty_5 = 236;
-pub const JS_ATOM_Symbol_species: _bindgen_ty_5 = 237;
-pub const JS_ATOM_Symbol_unscopables: _bindgen_ty_5 = 238;
-pub const JS_ATOM_Symbol_asyncIterator: _bindgen_ty_5 = 239;
-pub const JS_ATOM_Symbol_dispose: _bindgen_ty_5 = 240;
-pub const JS_ATOM_Symbol_asyncDispose: _bindgen_ty_5 = 241;
-pub const JS_ATOM_END: _bindgen_ty_5 = 242;
+pub const JS_ATOM_split: _bindgen_ty_5 = 100;
+pub const JS_ATOM_construct: _bindgen_ty_5 = 101;
+pub const JS_ATOM_getPrototypeOf: _bindgen_ty_5 = 102;
+pub const JS_ATOM_setPrototypeOf: _bindgen_ty_5 = 103;
+pub const JS_ATOM_isExtensible: _bindgen_ty_5 = 104;
+pub const JS_ATOM_preventExtensions: _bindgen_ty_5 = 105;
+pub const JS_ATOM_has: _bindgen_ty_5 = 106;
+pub const JS_ATOM_deleteProperty: _bindgen_ty_5 = 107;
+pub const JS_ATOM_defineProperty: _bindgen_ty_5 = 108;
+pub const JS_ATOM_getOwnPropertyDescriptor: _bindgen_ty_5 = 109;
+pub const JS_ATOM_ownKeys: _bindgen_ty_5 = 110;
+pub const JS_ATOM_add: _bindgen_ty_5 = 111;
+pub const JS_ATOM_done: _bindgen_ty_5 = 112;
+pub const JS_ATOM_next: _bindgen_ty_5 = 113;
+pub const JS_ATOM_values: _bindgen_ty_5 = 114;
+pub const JS_ATOM_source: _bindgen_ty_5 = 115;
+pub const JS_ATOM_flags: _bindgen_ty_5 = 116;
+pub const JS_ATOM_global: _bindgen_ty_5 = 117;
+pub const JS_ATOM_unicode: _bindgen_ty_5 = 118;
+pub const JS_ATOM_raw: _bindgen_ty_5 = 119;
+pub const JS_ATOM_rawJSON: _bindgen_ty_5 = 120;
+pub const JS_ATOM_new_target: _bindgen_ty_5 = 121;
+pub const JS_ATOM_this_active_func: _bindgen_ty_5 = 122;
+pub const JS_ATOM_home_object: _bindgen_ty_5 = 123;
+pub const JS_ATOM_computed_field: _bindgen_ty_5 = 124;
+pub const JS_ATOM_static_computed_field: _bindgen_ty_5 = 125;
+pub const JS_ATOM_class_fields_init: _bindgen_ty_5 = 126;
+pub const JS_ATOM_brand: _bindgen_ty_5 = 127;
+pub const JS_ATOM_hash_constructor: _bindgen_ty_5 = 128;
+pub const JS_ATOM_as: _bindgen_ty_5 = 129;
+pub const JS_ATOM_from: _bindgen_ty_5 = 130;
+pub const JS_ATOM_fromAsync: _bindgen_ty_5 = 131;
+pub const JS_ATOM_meta: _bindgen_ty_5 = 132;
+pub const JS_ATOM__default_: _bindgen_ty_5 = 133;
+pub const JS_ATOM__star_: _bindgen_ty_5 = 134;
+pub const JS_ATOM_Module: _bindgen_ty_5 = 135;
+pub const JS_ATOM_then: _bindgen_ty_5 = 136;
+pub const JS_ATOM_resolve: _bindgen_ty_5 = 137;
+pub const JS_ATOM_reject: _bindgen_ty_5 = 138;
+pub const JS_ATOM_promise: _bindgen_ty_5 = 139;
+pub const JS_ATOM_proxy: _bindgen_ty_5 = 140;
+pub const JS_ATOM_revoke: _bindgen_ty_5 = 141;
+pub const JS_ATOM_async: _bindgen_ty_5 = 142;
+pub const JS_ATOM_exec: _bindgen_ty_5 = 143;
+pub const JS_ATOM_groups: _bindgen_ty_5 = 144;
+pub const JS_ATOM_indices: _bindgen_ty_5 = 145;
+pub const JS_ATOM_status: _bindgen_ty_5 = 146;
+pub const JS_ATOM_reason: _bindgen_ty_5 = 147;
+pub const JS_ATOM_globalThis: _bindgen_ty_5 = 148;
+pub const JS_ATOM_bigint: _bindgen_ty_5 = 149;
+pub const JS_ATOM_not_equal: _bindgen_ty_5 = 150;
+pub const JS_ATOM_timed_out: _bindgen_ty_5 = 151;
+pub const JS_ATOM_ok: _bindgen_ty_5 = 152;
+pub const JS_ATOM_toJSON: _bindgen_ty_5 = 153;
+pub const JS_ATOM_maxByteLength: _bindgen_ty_5 = 154;
+pub const JS_ATOM_zip: _bindgen_ty_5 = 155;
+pub const JS_ATOM_zipKeyed: _bindgen_ty_5 = 156;
+pub const JS_ATOM_Object: _bindgen_ty_5 = 157;
+pub const JS_ATOM_Array: _bindgen_ty_5 = 158;
+pub const JS_ATOM_Error: _bindgen_ty_5 = 159;
+pub const JS_ATOM_Number: _bindgen_ty_5 = 160;
+pub const JS_ATOM_String: _bindgen_ty_5 = 161;
+pub const JS_ATOM_Boolean: _bindgen_ty_5 = 162;
+pub const JS_ATOM_Symbol: _bindgen_ty_5 = 163;
+pub const JS_ATOM_Arguments: _bindgen_ty_5 = 164;
+pub const JS_ATOM_Math: _bindgen_ty_5 = 165;
+pub const JS_ATOM_JSON: _bindgen_ty_5 = 166;
+pub const JS_ATOM_Date: _bindgen_ty_5 = 167;
+pub const JS_ATOM_Function: _bindgen_ty_5 = 168;
+pub const JS_ATOM_GeneratorFunction: _bindgen_ty_5 = 169;
+pub const JS_ATOM_ForInIterator: _bindgen_ty_5 = 170;
+pub const JS_ATOM_RegExp: _bindgen_ty_5 = 171;
+pub const JS_ATOM_ArrayBuffer: _bindgen_ty_5 = 172;
+pub const JS_ATOM_SharedArrayBuffer: _bindgen_ty_5 = 173;
+pub const JS_ATOM_Uint8ClampedArray: _bindgen_ty_5 = 174;
+pub const JS_ATOM_Int8Array: _bindgen_ty_5 = 175;
+pub const JS_ATOM_Uint8Array: _bindgen_ty_5 = 176;
+pub const JS_ATOM_Int16Array: _bindgen_ty_5 = 177;
+pub const JS_ATOM_Uint16Array: _bindgen_ty_5 = 178;
+pub const JS_ATOM_Int32Array: _bindgen_ty_5 = 179;
+pub const JS_ATOM_Uint32Array: _bindgen_ty_5 = 180;
+pub const JS_ATOM_BigInt64Array: _bindgen_ty_5 = 181;
+pub const JS_ATOM_BigUint64Array: _bindgen_ty_5 = 182;
+pub const JS_ATOM_Float16Array: _bindgen_ty_5 = 183;
+pub const JS_ATOM_Float32Array: _bindgen_ty_5 = 184;
+pub const JS_ATOM_Float64Array: _bindgen_ty_5 = 185;
+pub const JS_ATOM_DataView: _bindgen_ty_5 = 186;
+pub const JS_ATOM_BigInt: _bindgen_ty_5 = 187;
+pub const JS_ATOM_WeakRef: _bindgen_ty_5 = 188;
+pub const JS_ATOM_FinalizationRegistry: _bindgen_ty_5 = 189;
+pub const JS_ATOM_Map: _bindgen_ty_5 = 190;
+pub const JS_ATOM_Set: _bindgen_ty_5 = 191;
+pub const JS_ATOM_WeakMap: _bindgen_ty_5 = 192;
+pub const JS_ATOM_WeakSet: _bindgen_ty_5 = 193;
+pub const JS_ATOM_Iterator: _bindgen_ty_5 = 194;
+pub const JS_ATOM_IteratorConcat: _bindgen_ty_5 = 195;
+pub const JS_ATOM_IteratorHelper: _bindgen_ty_5 = 196;
+pub const JS_ATOM_IteratorWrap: _bindgen_ty_5 = 197;
+pub const JS_ATOM_Map_Iterator: _bindgen_ty_5 = 198;
+pub const JS_ATOM_Set_Iterator: _bindgen_ty_5 = 199;
+pub const JS_ATOM_Array_Iterator: _bindgen_ty_5 = 200;
+pub const JS_ATOM_String_Iterator: _bindgen_ty_5 = 201;
+pub const JS_ATOM_RegExp_String_Iterator: _bindgen_ty_5 = 202;
+pub const JS_ATOM_Generator: _bindgen_ty_5 = 203;
+pub const JS_ATOM_Proxy: _bindgen_ty_5 = 204;
+pub const JS_ATOM_Promise: _bindgen_ty_5 = 205;
+pub const JS_ATOM_PromiseResolveFunction: _bindgen_ty_5 = 206;
+pub const JS_ATOM_PromiseRejectFunction: _bindgen_ty_5 = 207;
+pub const JS_ATOM_AsyncFunction: _bindgen_ty_5 = 208;
+pub const JS_ATOM_AsyncFunctionResolve: _bindgen_ty_5 = 209;
+pub const JS_ATOM_AsyncFunctionReject: _bindgen_ty_5 = 210;
+pub const JS_ATOM_AsyncGeneratorFunction: _bindgen_ty_5 = 211;
+pub const JS_ATOM_AsyncGenerator: _bindgen_ty_5 = 212;
+pub const JS_ATOM_EvalError: _bindgen_ty_5 = 213;
+pub const JS_ATOM_RangeError: _bindgen_ty_5 = 214;
+pub const JS_ATOM_ReferenceError: _bindgen_ty_5 = 215;
+pub const JS_ATOM_SyntaxError: _bindgen_ty_5 = 216;
+pub const JS_ATOM_TypeError: _bindgen_ty_5 = 217;
+pub const JS_ATOM_URIError: _bindgen_ty_5 = 218;
+pub const JS_ATOM_InternalError: _bindgen_ty_5 = 219;
+pub const JS_ATOM_DOMException: _bindgen_ty_5 = 220;
+pub const JS_ATOM_CallSite: _bindgen_ty_5 = 221;
+pub const JS_ATOM_DisposableStack: _bindgen_ty_5 = 222;
+pub const JS_ATOM_AsyncDisposableStack: _bindgen_ty_5 = 223;
+pub const JS_ATOM_SuppressedError: _bindgen_ty_5 = 224;
+pub const JS_ATOM_Private_brand: _bindgen_ty_5 = 225;
+pub const JS_ATOM_Symbol_toPrimitive: _bindgen_ty_5 = 226;
+pub const JS_ATOM_Symbol_iterator: _bindgen_ty_5 = 227;
+pub const JS_ATOM_Symbol_match: _bindgen_ty_5 = 228;
+pub const JS_ATOM_Symbol_matchAll: _bindgen_ty_5 = 229;
+pub const JS_ATOM_Symbol_replace: _bindgen_ty_5 = 230;
+pub const JS_ATOM_Symbol_search: _bindgen_ty_5 = 231;
+pub const JS_ATOM_Symbol_split: _bindgen_ty_5 = 232;
+pub const JS_ATOM_Symbol_toStringTag: _bindgen_ty_5 = 233;
+pub const JS_ATOM_Symbol_isConcatSpreadable: _bindgen_ty_5 = 234;
+pub const JS_ATOM_Symbol_hasInstance: _bindgen_ty_5 = 235;
+pub const JS_ATOM_Symbol_species: _bindgen_ty_5 = 236;
+pub const JS_ATOM_Symbol_unscopables: _bindgen_ty_5 = 237;
+pub const JS_ATOM_Symbol_asyncIterator: _bindgen_ty_5 = 238;
+pub const JS_ATOM_Symbol_dispose: _bindgen_ty_5 = 239;
+pub const JS_ATOM_Symbol_asyncDispose: _bindgen_ty_5 = 240;
+pub const JS_ATOM_END: _bindgen_ty_5 = 241;
 pub type _bindgen_ty_5 = ::core::ffi::c_uint;

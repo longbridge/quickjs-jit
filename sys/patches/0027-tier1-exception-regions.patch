@@ -32,10 +32,10 @@ index 8c8e448..67d4b68 100644
  }
  #endif
 diff --git a/quickjs.c b/quickjs.c
-index 8fa2989..ef199d3 100644
+index 346247a..13d12c8 100644
 --- a/quickjs.c
 +++ b/quickjs.c
-@@ -21603,6 +21603,155 @@ const JSJitInlineAPI *JS_JitGetInlineAPI(uint32_t version)
+@@ -21623,6 +21623,155 @@ const JSJitInlineAPI *JS_JitGetInlineAPI(uint32_t version)
      return version == QJSJIT_INLINE_RECOVERY_VERSION ? &api : NULL;
  }
  
@@ -191,7 +191,7 @@ index 8fa2989..ef199d3 100644
  static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
      JSValueConst this_obj, JSValueConst new_target, int argc,
      JSValueConst *argv, int flags)
-@@ -21871,12 +22020,25 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -21891,12 +22040,25 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
              b->jit_feedback_disabled = 1;
          if ((request_snapshot & 1U) && hot_vtable->submit_snapshot) {
              JSJitFunctionSnapshot *snapshot = NULL;

@@ -37,10 +37,10 @@ index 7495caa..8b29dff 100644
  
  enum {
 diff --git a/quickjs.c b/quickjs.c
-index e0eac62..7272fe8 100644
+index 8e05aef..84e48c6 100644
 --- a/quickjs.c
 +++ b/quickjs.c
-@@ -428,6 +428,11 @@ struct JSRuntime {
+@@ -430,6 +430,11 @@ struct JSRuntime {
  #ifdef CONFIG_JIT_ABI
      const JSJitBackendVTable *jit_backend_vtable;
      void *jit_backend_opaque;
@@ -52,7 +52,7 @@ index e0eac62..7272fe8 100644
      uint32_t jit_backend_active_depth;
      uint8_t jit_suspended;
      uint32_t jit_active_stack_map_count;
-@@ -2611,7 +2616,8 @@ static uint64_t qjsjit_backend_vtable_layout(void)
+@@ -2607,7 +2612,8 @@ static uint64_t qjsjit_backend_vtable_layout(void)
      hash = QJSJIT_LAYOUT_FIELD(hash, JSJitBackendVTable, memory_used);
      hash = QJSJIT_LAYOUT_FIELD(hash, JSJitBackendVTable, native_enter);
      hash = QJSJIT_LAYOUT_FIELD(hash, JSJitBackendVTable, native_exit);
@@ -62,7 +62,7 @@ index e0eac62..7272fe8 100644
  }
  
  static uint64_t qjsjit_abi_info_layout(void)
-@@ -3386,6 +3392,22 @@ int JS_JitGetExecutionTraceLength(JSRuntime *rt, uint32_t *length,
+@@ -3382,6 +3388,22 @@ int JS_JitGetExecutionTraceLength(JSRuntime *rt, uint32_t *length,
  }
  #endif
  
@@ -85,7 +85,7 @@ index e0eac62..7272fe8 100644
  int JS_SetJitBackend(JSRuntime *rt, const JSJitBackendVTable *vtable,
                       void *opaque)
  {
-@@ -3403,6 +3425,7 @@ int JS_SetJitBackend(JSRuntime *rt, const JSJitBackendVTable *vtable,
+@@ -3399,6 +3421,7 @@ int JS_SetJitBackend(JSRuntime *rt, const JSJitBackendVTable *vtable,
              return JS_JIT_BACKEND_OK;
          old_vtable = rt->jit_backend_vtable;
          old_opaque = rt->jit_backend_opaque;
@@ -93,7 +93,7 @@ index e0eac62..7272fe8 100644
          rt->jit_backend_vtable = NULL;
          rt->jit_backend_opaque = NULL;
          rt->jit_suspended = 0;
-@@ -20525,7 +20548,10 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -20545,7 +20568,10 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
          qjsjit_ensure_function_identity(rt, b) == 0) {
          const JSJitBackendVTable *jit_vtable = rt->jit_backend_vtable;
          void *jit_opaque = rt->jit_backend_opaque;
@@ -105,7 +105,7 @@ index e0eac62..7272fe8 100644
          const uint8_t *entry_pc = pc;
          JSValue *entry_sp = sp;
          uint32_t entry_pc_offset = (uint32_t)(pc - b->byte_code_buf);
-@@ -20533,8 +20559,26 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -20553,8 +20579,26 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
          /* acquire_entry is an external callback and may inspect the frame. */
          sf->cur_pc = pc;
          rt->jit_backend_active_depth++;
@@ -134,7 +134,7 @@ index e0eac62..7272fe8 100644
          if (entry.struct_size != sizeof(entry) || entry.reserved != 0 ||
              !entry.entry || !entry.pin ||
              entry.helper_abi_version != QJSJIT_HELPER_ABI_VERSION) {
-@@ -20563,8 +20607,8 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -20583,8 +20627,8 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
              frame.flags = b->is_strict_mode ? JS_JIT_FUNCTION_STRICT : 0;
              frame.rt = rt;
              frame.ctx = ctx;
@@ -145,7 +145,7 @@ index e0eac62..7272fe8 100644
              frame.arg_buf = (JSValueConst *)arg_buf;
              frame.var_buf = var_buf;
              frame.stack_base = stack_buf;
-@@ -20589,18 +20633,31 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -20609,18 +20653,31 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
              rt->jit_active_stack_map_count = entry.stack_map_count;
              rt->jit_active_helper_abi_version = entry.helper_abi_version;
              if (jit_vtable->native_enter)

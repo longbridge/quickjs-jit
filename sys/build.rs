@@ -478,6 +478,11 @@ fn main() {
     builder
         .extra_warnings(false)
         .flag_if_supported("-Wno-implicit-const-int-float-conversion")
+        // cc builds with -fPIC, which on ELF lets every exported QuickJS
+        // function be interposed: GCC then stops inlining and calls them
+        // through the PLT. The library is linked statically, so nothing
+        // interposes; this restores the plain qjs speed (~8% on nbody).
+        .flag_if_supported("-fno-semantic-interposition")
         //.flag("-Wno-array-bounds")
         //.flag("-Wno-format-truncation")
         ;

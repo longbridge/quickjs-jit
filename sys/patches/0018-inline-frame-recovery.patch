@@ -83,10 +83,10 @@ index 8229362..c93aa81 100644
  }
  #endif
 diff --git a/quickjs.c b/quickjs.c
-index 52a7104..d36c24e 100644
+index 2223c4e..2b567c2 100644
 --- a/quickjs.c
 +++ b/quickjs.c
-@@ -444,6 +444,9 @@ struct JSRuntime {
+@@ -446,6 +446,9 @@ struct JSRuntime {
      uint64_t jit_next_frame_cookie;
      uint64_t jit_active_frame_cookie;
      JSJitExecFrame *jit_active_frame;
@@ -96,7 +96,7 @@ index 52a7104..d36c24e 100644
      uint64_t jit_helper_dup_count;
      uint64_t jit_helper_free_count;
  #ifdef CONFIG_JIT_TEST_SUPPORT
-@@ -484,6 +487,25 @@ typedef struct JSStackFrame {
+@@ -486,6 +489,25 @@ typedef struct JSStackFrame {
      struct JSGCObjectHeader *cur_gc_obj;
  } JSStackFrame;
  
@@ -122,7 +122,7 @@ index 52a7104..d36c24e 100644
  typedef enum {
      JS_GC_OBJ_TYPE_JS_OBJECT,
      JS_GC_OBJ_TYPE_FUNCTION_BYTECODE,
-@@ -19420,9 +19442,17 @@ static JSJitHelperStatus qjsjit_reject_helper(JSJitExecFrame *frame,
+@@ -19440,9 +19462,17 @@ static JSJitHelperStatus qjsjit_reject_helper(JSJitExecFrame *frame,
      return JS_JIT_HELPER_EXCEPTION;
  }
  
@@ -142,7 +142,7 @@ index 52a7104..d36c24e 100644
  {
      JSRuntime *rt;
      JSContext *ctx;
-@@ -19458,7 +19488,8 @@ static JSJitHelperStatus qjsjit_validate_helper_frame(
+@@ -19478,7 +19508,8 @@ static JSJitHelperStatus qjsjit_validate_helper_frame(
          return qjsjit_reject_helper(frame, "invalid JIT helper entry");
      if (has_stack_map && stack_map_id >= frame->entry.stack_map_count)
          return qjsjit_reject_helper(frame, "invalid JIT helper stack map");
@@ -152,7 +152,7 @@ index 52a7104..d36c24e 100644
          return qjsjit_reject_helper(frame, "invalid JIT helper state");
  
      sf = rt->current_stack_frame;
-@@ -19471,7 +19502,13 @@ static JSJitHelperStatus qjsjit_validate_helper_frame(
+@@ -19491,7 +19522,13 @@ static JSJitHelperStatus qjsjit_validate_helper_frame(
      if (!b || b->realm != ctx || b->jit_function_id == 0 ||
          b->jit_generation == 0 ||
          frame->function_id != b->jit_function_id ||
@@ -167,7 +167,7 @@ index 52a7104..d36c24e 100644
          frame->bytecode_start != b->byte_code_buf ||
          frame->arg_buf != (JSValueConst *)sf->arg_buf ||
          frame->var_buf != sf->var_buf ||
-@@ -19494,6 +19531,14 @@ static JSJitHelperStatus qjsjit_validate_helper_frame(
+@@ -19514,6 +19551,14 @@ static JSJitHelperStatus qjsjit_validate_helper_frame(
      return JS_JIT_HELPER_OK;
  }
  
@@ -182,7 +182,7 @@ index 52a7104..d36c24e 100644
  static void qjsjit_unpoison_slot(JSValue *value)
  {
  #if defined(__has_feature)
-@@ -19675,7 +19720,8 @@ JSJitHelperStatus JS_JitHelperDup(JSJitExecFrame *frame,
+@@ -19695,7 +19740,8 @@ JSJitHelperStatus JS_JitHelperDup(JSJitExecFrame *frame,
      JSStackFrame *sf;
      JSValue *out, *in;
  
@@ -192,7 +192,7 @@ index 52a7104..d36c24e 100644
          return JS_JIT_HELPER_EXCEPTION;
      qjsjit_count_helper(frame, JS_JIT_HELPER_DUP);
      if (!qjsjit_resolve_slot(frame, b, output, &out) ||
-@@ -19698,7 +19744,8 @@ JSJitHelperStatus JS_JitHelperFree(JSJitExecFrame *frame,
+@@ -19718,7 +19764,8 @@ JSJitHelperStatus JS_JitHelperFree(JSJitExecFrame *frame,
      JSValue *in;
      JSJitHelperStatus status;
  
@@ -202,7 +202,7 @@ index 52a7104..d36c24e 100644
          return JS_JIT_HELPER_EXCEPTION;
      qjsjit_count_helper(frame, JS_JIT_HELPER_FREE);
      if (!qjsjit_resolve_slot(frame, b, input, &in))
-@@ -20482,10 +20529,354 @@ JSJitHelperStatus JS_JitHelperUnaryArithSlow(JSJitExecFrame *frame,
+@@ -20502,10 +20549,354 @@ JSJitHelperStatus JS_JitHelperUnaryArithSlow(JSJitExecFrame *frame,
  
  #endif
  
@@ -557,7 +557,7 @@ index 52a7104..d36c24e 100644
  {
      JSRuntime *rt = caller_ctx->rt;
      JSContext *ctx;
-@@ -20527,6 +20918,34 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -20547,6 +20938,34 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
  #define BREAK           SWITCH(pc)
  #endif
  
@@ -592,7 +592,7 @@ index 52a7104..d36c24e 100644
      if (js_poll_interrupts(caller_ctx))
          return JS_EXCEPTION;
      if (unlikely(JS_VALUE_GET_TAG(func_obj) != JS_TAG_OBJECT)) {
-@@ -20812,6 +21231,14 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -20832,6 +21251,14 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
                  jit_vtable->native_enter(jit_opaque, entry_function_id,
                                           entry_generation, entry_pc_offset);
              jit_exit = entry.entry(&frame);
@@ -607,7 +607,7 @@ index 52a7104..d36c24e 100644
              if (jit_vtable->native_exit)
                  jit_vtable->native_exit(jit_opaque, entry_function_id,
                                          entry_generation, entry_pc_offset,
-@@ -24076,6 +24503,10 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -24119,6 +24546,10 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
              JS_FreeValue(ctx, *pval);
          }
      }

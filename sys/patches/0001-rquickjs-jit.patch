@@ -1,5 +1,5 @@
 diff --git a/api-test.c b/api-test.c
-index 2425cad..f52718c 100644
+index 744c55b..a943643 100644
 --- a/api-test.c
 +++ b/api-test.c
 @@ -8,6 +8,78 @@
@@ -81,7 +81,7 @@ index 2425cad..f52718c 100644
  
  static JSRuntime *new_runtime(void)
  {
-@@ -2161,6 +2233,9 @@ void new_typed_array(void)
+@@ -2446,6 +2518,9 @@ static void dynamic_import_deferred_reject(void)
  
  int main(void)
  {
@@ -642,7 +642,7 @@ index 0000000..d9c1503
 +
 +#endif /* QUICKJS_JIT_H */
 diff --git a/quickjs.c b/quickjs.c
-index 508a3ca..062f40c 100644
+index 8cbc85e..783a191 100644
 --- a/quickjs.c
 +++ b/quickjs.c
 @@ -45,6 +45,9 @@
@@ -655,7 +655,7 @@ index 508a3ca..062f40c 100644
  #include "libregexp.h"
  #include "dtoa.h"
  
-@@ -422,6 +425,33 @@ struct JSRuntime {
+@@ -424,6 +427,33 @@ struct JSRuntime {
      void *user_opaque;
      void *libc_opaque;
      JSRuntimeFinalizerState *finalizers;
@@ -689,7 +689,7 @@ index 508a3ca..062f40c 100644
  };
  
  typedef struct JSStackFrame {
-@@ -888,6 +918,10 @@ typedef struct JSFunctionBytecode {
+@@ -890,6 +920,10 @@ typedef struct JSFunctionBytecode {
      int pc2line_len;
      uint8_t *pc2line_buf;
      char *source;
@@ -700,7 +700,7 @@ index 508a3ca..062f40c 100644
  } JSFunctionBytecode;
  
  typedef struct JSBoundFunction {
-@@ -2323,6 +2357,22 @@ JSRuntime *JS_NewRuntime2(const JSMallocFunctions *mf, void *opaque)
+@@ -2322,6 +2356,22 @@ JSRuntime *JS_NewRuntime2(const JSMallocFunctions *mf, void *opaque)
      rt = mf->js_calloc(opaque, 1, sizeof(JSRuntime));
      if (!rt)
          return NULL;
@@ -723,7 +723,7 @@ index 508a3ca..062f40c 100644
      rt->mf = *mf;
      if (!rt->mf.js_malloc_usable_size) {
          /* use dummy function if none provided */
-@@ -2392,6 +2442,697 @@ void JS_SetRuntimeOpaque(JSRuntime *rt, void *opaque)
+@@ -2388,6 +2438,697 @@ void JS_SetRuntimeOpaque(JSRuntime *rt, void *opaque)
      rt->user_opaque = opaque;
  }
  
@@ -1421,7 +1421,7 @@ index 508a3ca..062f40c 100644
  int JS_AddRuntimeFinalizer(JSRuntime *rt, JSRuntimeFinalizer *finalizer,
                             void *arg)
  {
-@@ -2647,8 +3388,14 @@ void JS_FreeRuntime(JSRuntime *rt)
+@@ -2643,8 +3384,14 @@ void JS_FreeRuntime(JSRuntime *rt)
      bool leak = false;
      int i;
  
@@ -1436,7 +1436,7 @@ index 508a3ca..062f40c 100644
  
      list_for_each_safe(el, el1, &rt->job_list) {
          JSJobEntry *e = list_entry(el, JSJobEntry, link);
-@@ -2887,7 +3634,11 @@ JSContext *JS_NewContextRaw(JSRuntime *rt)
+@@ -2884,7 +3631,11 @@ JSContext *JS_NewContextRaw(JSRuntime *rt)
          ctx->random_state = 1;
      ctx->hash_seed = xorshift64star(&ctx->random_state);
  
@@ -1449,7 +1449,7 @@ index 508a3ca..062f40c 100644
          JS_FreeContext(ctx);
          return NULL;
      }
-@@ -8667,6 +9418,19 @@ static inline __exception int js_poll_interrupts(JSContext *ctx)
+@@ -8678,6 +9429,19 @@ static inline __exception int js_poll_interrupts(JSContext *ctx)
      }
  }
  
@@ -1469,7 +1469,7 @@ index 508a3ca..062f40c 100644
  /* return -1 (exception) or true/false */
  static int JS_SetPrototypeInternal(JSContext *ctx, JSValueConst obj,
                                     JSValueConst proto_val, bool throw_flag)
-@@ -18030,6 +18794,720 @@ static bool needs_backtrace(JSValue exc)
+@@ -18050,6 +18814,720 @@ static bool needs_backtrace(JSValue exc)
      return can_store_error_stack(exc) || can_add_backtrace(exc);
  }
  
@@ -2190,7 +2190,7 @@ index 508a3ca..062f40c 100644
  /* argv[] is modified if (flags & JS_CALL_FLAG_COPY_ARGV) = 0. */
  static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
                                 JSValueConst this_obj, JSValueConst new_target,
-@@ -18041,10 +19519,14 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -18061,10 +19539,14 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
      JSFunctionBytecode *b;
      JSStackFrame sf_s, *sf = &sf_s;
      uint8_t *pc;
@@ -2206,7 +2206,7 @@ index 508a3ca..062f40c 100644
  
  #ifdef ENABLE_DUMPS // JS_DUMP_BYTECODE_STEP
  #define DUMP_BYTECODE_OR_DONT(pc) \
-@@ -18086,6 +19568,12 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -18106,6 +19588,12 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
              local_buf = arg_buf = sf->arg_buf;
              var_buf = sf->var_buf;
              stack_buf = sf->var_buf + b->var_count;
@@ -2219,7 +2219,7 @@ index 508a3ca..062f40c 100644
              sp = sf->cur_sp;
              sf->cur_sp = NULL; /* cur_sp is NULL if the function is running */
              pc = sf->cur_pc;
-@@ -18118,8 +19606,15 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -18138,8 +19626,15 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
          arg_allocated_size = 0;
      }
  
@@ -2236,7 +2236,7 @@ index 508a3ca..062f40c 100644
          sizeof(JSVarRef *) * b->var_ref_count;
      if (js_check_stack_overflow(rt, alloca_size))
          return JS_ThrowStackOverflow(caller_ctx);
-@@ -18149,7 +19644,9 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -18169,7 +19664,9 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
          var_buf[i] = JS_UNDEFINED;
  
      stack_buf = var_buf + b->var_count;
@@ -2247,7 +2247,7 @@ index 508a3ca..062f40c 100644
      sf->var_ref_count = b->var_ref_count;
      for(i = 0; i < b->var_ref_count; i++)
          sf->var_refs[i] = NULL;
-@@ -18168,6 +19665,282 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -18188,6 +19685,282 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
          print_func_name(b);
  #endif
  
@@ -2530,7 +2530,7 @@ index 508a3ca..062f40c 100644
   restart:
      for(;;) {
          int call_argc;
-@@ -19149,27 +20922,63 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -19169,27 +20942,63 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
              BREAK;
  
          CASE(OP_goto):
@@ -2603,7 +2603,7 @@ index 508a3ca..062f40c 100644
                  if ((uint32_t)JS_VALUE_GET_TAG(op1) <= JS_TAG_UNDEFINED) {
                      res = JS_VALUE_GET_INT(op1);
                  } else {
-@@ -19181,15 +20990,28 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -19201,15 +21010,28 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
                  }
                  if (unlikely(js_poll_interrupts(ctx)))
                      goto exception;
@@ -2632,7 +2632,7 @@ index 508a3ca..062f40c 100644
                  if ((uint32_t)JS_VALUE_GET_TAG(op1) <= JS_TAG_UNDEFINED) {
                      res = JS_VALUE_GET_INT(op1);
                  } else {
-@@ -19201,15 +21023,28 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -19221,15 +21043,28 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
                  }
                  if (unlikely(js_poll_interrupts(ctx)))
                      goto exception;
@@ -2661,7 +2661,7 @@ index 508a3ca..062f40c 100644
                  if ((uint32_t)JS_VALUE_GET_TAG(op1) <= JS_TAG_UNDEFINED) {
                      res = JS_VALUE_GET_INT(op1);
                  } else {
-@@ -19221,15 +21056,28 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -19241,15 +21076,28 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
                  }
                  if (unlikely(js_poll_interrupts(ctx)))
                      goto exception;
@@ -2690,7 +2690,7 @@ index 508a3ca..062f40c 100644
                  if ((uint32_t)JS_VALUE_GET_TAG(op1) <= JS_TAG_UNDEFINED) {
                      res = JS_VALUE_GET_INT(op1);
                  } else {
-@@ -19241,6 +21089,13 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -19261,6 +21109,13 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
                  }
                  if (unlikely(js_poll_interrupts(ctx)))
                      goto exception;
@@ -2704,7 +2704,7 @@ index 508a3ca..062f40c 100644
              }
              BREAK;
          CASE(OP_catch):
-@@ -20892,12 +22747,32 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -20935,12 +22790,32 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
          }
      }
   exception:
@@ -2739,7 +2739,7 @@ index 508a3ca..062f40c 100644
      if (!JS_IsUncatchableError(rt->current_exception)) {
          while (sp > stack_buf) {
              JSValue val = *--sp;
-@@ -21138,7 +23013,12 @@ static __exception int async_func_init(JSContext *ctx, JSAsyncFunctionState *s,
+@@ -21181,7 +23056,12 @@ static __exception int async_func_init(JSContext *ctx, JSAsyncFunctionState *s,
      sf->is_constructor = false;
      sf->cur_pc = b->byte_code_buf;
      arg_buf_len = max_int(b->arg_count, argc);
@@ -2752,7 +2752,7 @@ index 508a3ca..062f40c 100644
      alloc_size = sizeof(JSValue) * max_int(local_count, 1) +
          sizeof(JSVarRef *) * b->var_ref_count;
      sf->arg_buf = js_malloc(ctx, alloc_size);
-@@ -21152,7 +23032,12 @@ static __exception int async_func_init(JSContext *ctx, JSAsyncFunctionState *s,
+@@ -21195,7 +23075,12 @@ static __exception int async_func_init(JSContext *ctx, JSAsyncFunctionState *s,
      sf->cur_sp = sf->var_buf + b->var_count;
      /* set by the caller once the owning coroutine GC object exists */
      sf->cur_gc_obj = NULL;
@@ -2765,7 +2765,7 @@ index 508a3ca..062f40c 100644
      sf->var_ref_count = b->var_ref_count;
      for(i = 0; i < b->var_ref_count; i++)
          sf->var_refs[i] = NULL;
-@@ -21161,6 +23046,10 @@ static __exception int async_func_init(JSContext *ctx, JSAsyncFunctionState *s,
+@@ -21204,6 +23089,10 @@ static __exception int async_func_init(JSContext *ctx, JSAsyncFunctionState *s,
      n = arg_buf_len + b->var_count;
      for(i = argc; i < n; i++)
          sf->arg_buf[i] = JS_UNDEFINED;
@@ -2776,7 +2776,7 @@ index 508a3ca..062f40c 100644
      return 0;
  }
  
-@@ -37137,6 +39026,12 @@ static void free_function_bytecode(JSRuntime *rt, JSFunctionBytecode *b)
+@@ -37226,6 +39115,12 @@ static void free_function_bytecode(JSRuntime *rt, JSFunctionBytecode *b)
  {
      int i;
  

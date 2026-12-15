@@ -1,7 +1,8 @@
 diff --git a/quickjs.c b/quickjs.c
+index f00e432..81f4533 100644
 --- a/quickjs.c
 +++ b/quickjs.c
-@@ -62412,6 +62412,11 @@
+@@ -62529,6 +62529,11 @@ static double time_clip(double t) {
  
  /* The spec mandates the use of 'double' and it specifies the order
     of the operations */
@@ -13,7 +14,7 @@ diff --git a/quickjs.c b/quickjs.c
  static double set_date_fields(double fields[minimum_length(7)], int is_local) {
      double y, m, dt, ym, mn, day, h, s, milli, time, tv;
      int yi, mi, i;
-@@ -62465,8 +62470,30 @@
+@@ -62582,8 +62587,30 @@ static double set_date_fields(double fields[minimum_length(7)], int is_local) {
  
      /* adjust for local time and clip */
      if (is_local) {

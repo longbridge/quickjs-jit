@@ -76,10 +76,10 @@ index 2004887..6f717b1 100644
  
  enum {
 diff --git a/quickjs.c b/quickjs.c
-index 1b0b750..c8e14e0 100644
+index af86450..faca991 100644
 --- a/quickjs.c
 +++ b/quickjs.c
-@@ -433,6 +433,10 @@ struct JSRuntime {
+@@ -435,6 +435,10 @@ struct JSRuntime {
      uint64_t jit_cached_entry_generation;
      uint64_t jit_cached_entry_epoch;
      bool jit_entry_cache_suppressed;
@@ -90,7 +90,7 @@ index 1b0b750..c8e14e0 100644
      uint32_t jit_backend_active_depth;
      uint8_t jit_suspended;
      uint32_t jit_active_stack_map_count;
-@@ -2672,7 +2676,8 @@ static uint64_t qjsjit_backend_vtable_layout(void)
+@@ -2668,7 +2672,8 @@ static uint64_t qjsjit_backend_vtable_layout(void)
      hash = QJSJIT_LAYOUT_FIELD(hash, JSJitBackendVTable, native_enter);
      hash = QJSJIT_LAYOUT_FIELD(hash, JSJitBackendVTable, native_exit);
      hash = QJSJIT_LAYOUT_FIELD(hash, JSJitBackendVTable, record_feedback);
@@ -100,7 +100,7 @@ index 1b0b750..c8e14e0 100644
  }
  
  static uint64_t qjsjit_abi_info_layout(void)
-@@ -3557,6 +3562,8 @@ static void qjsjit_discard_cached_entry(JSRuntime *rt)
+@@ -3553,6 +3558,8 @@ static void qjsjit_discard_cached_entry(JSRuntime *rt)
  {
      JSJitEntryHandle entry = rt->jit_cached_entry;
      memset(&rt->jit_cached_entry, 0, sizeof(rt->jit_cached_entry));
@@ -109,7 +109,7 @@ index 1b0b750..c8e14e0 100644
      if (entry.pin) {
          bool was_suppressed = rt->jit_entry_cache_suppressed;
          rt->jit_entry_cache_suppressed = true;
-@@ -3585,6 +3592,7 @@ int JS_SetJitBackend(JSRuntime *rt, const JSJitBackendVTable *vtable,
+@@ -3581,6 +3588,7 @@ int JS_SetJitBackend(JSRuntime *rt, const JSJitBackendVTable *vtable,
          old_vtable = rt->jit_backend_vtable;
          old_opaque = rt->jit_backend_opaque;
          qjsjit_discard_cached_entry(rt);
@@ -117,7 +117,7 @@ index 1b0b750..c8e14e0 100644
          rt->jit_backend_vtable = NULL;
          rt->jit_backend_opaque = NULL;
          {
-@@ -3608,6 +3616,7 @@ int JS_SetJitBackend(JSRuntime *rt, const JSJitBackendVTable *vtable,
+@@ -3604,6 +3612,7 @@ int JS_SetJitBackend(JSRuntime *rt, const JSJitBackendVTable *vtable,
  
      rt->jit_backend_vtable = vtable;
      rt->jit_backend_opaque = opaque;
@@ -125,7 +125,7 @@ index 1b0b750..c8e14e0 100644
      return JS_JIT_BACKEND_OK;
  }
  
-@@ -19610,7 +19619,8 @@ static JSJitHelperStatus qjsjit_validate_helper_frame_state(
+@@ -19630,7 +19639,8 @@ static JSJitHelperStatus qjsjit_validate_helper_frame_state(
      JSObject *function;
      JSFunctionBytecode *b;
      uint32_t allowed_flags = JS_JIT_FUNCTION_STRICT |
@@ -135,7 +135,7 @@ index 1b0b750..c8e14e0 100644
  
      if (!frame || !frame->rt || !frame->ctx)
          return qjsjit_reject_helper(frame, "invalid JIT helper frame");
-@@ -20686,6 +20696,54 @@ static JSValue JS_CallInternalResume(JSContext *caller_ctx, JSValueConst func_ob
+@@ -20706,6 +20716,54 @@ static JSValue JS_CallInternalResume(JSContext *caller_ctx, JSValueConst func_ob
      JSValueConst this_obj, JSValueConst new_target, int argc,
      JSValueConst *argv, int flags, JSJitInlineState *resume);
  
@@ -190,7 +190,7 @@ index 1b0b750..c8e14e0 100644
  static void qjsjit_inline_activate(JSRuntime *rt, JSJitExecFrame *view)
  {
      rt->jit_active_frame = view;
-@@ -21108,6 +21166,7 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -21128,6 +21186,7 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
      size_t alloca_size;
  #ifdef CONFIG_JIT_ABI
      int jit_call_recorded = 0;
@@ -198,7 +198,7 @@ index 1b0b750..c8e14e0 100644
      uint32_t jit_hot_kind = JS_JIT_HOT_CALL, jit_probe_budget = 1;
  #endif
  
-@@ -21275,7 +21334,11 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -21295,7 +21354,11 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
  #endif
  
  #ifdef CONFIG_JIT_ABI
@@ -211,7 +211,7 @@ index 1b0b750..c8e14e0 100644
          uint32_t call_types[8];
          for (i = 0; i < argc; i++) {
              qjsjit_unpoison_slot(&arg_buf[i]);
-@@ -21364,11 +21427,32 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -21384,11 +21447,32 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
          const uint8_t *entry_pc = pc;
          JSValue *entry_sp = sp;
          uint32_t entry_pc_offset = (uint32_t)(pc - b->byte_code_buf);
@@ -245,7 +245,7 @@ index 1b0b750..c8e14e0 100644
              entry_epoch = jit_vtable->entry_cache_epoch ?
                  jit_vtable->entry_cache_epoch(jit_opaque) : 0;
              if (entry_pc_offset == 0 && entry_epoch != 0 &&
-@@ -21377,10 +21461,13 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -21397,10 +21481,13 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
                  rt->jit_cached_entry_generation == entry_generation) {
                  entry = rt->jit_cached_entry;
                  memset(&rt->jit_cached_entry, 0, sizeof(rt->jit_cached_entry));
@@ -259,7 +259,7 @@ index 1b0b750..c8e14e0 100644
          if (!entry.pin) {
              entry = jit_vtable->acquire_entry(jit_opaque, entry_function_id,
                                                entry_generation, entry_pc_offset);
-@@ -21445,9 +21532,15 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -21465,9 +21552,15 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
              rt->jit_active_frame_cookie = frame.frame_cookie;
              rt->jit_active_stack_map_count = entry.stack_map_count;
              rt->jit_active_helper_abi_version = entry.helper_abi_version;
@@ -276,7 +276,7 @@ index 1b0b750..c8e14e0 100644
              jit_exit = entry.entry(&frame);
              if (qjsjit_inline_abort_root(&frame)) {
                  qjsjit_reject_exit(ctx, &frame.result,
-@@ -21457,10 +21550,15 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -21477,10 +21570,15 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
                  jit_exit.resume_pc = frame.pc;
                  jit_exit.resume_stack_top = frame.stack_top;
              }
@@ -293,7 +293,7 @@ index 1b0b750..c8e14e0 100644
              rt->jit_active_frame = previous_active_frame;
              rt->jit_active_frame_cookie = previous_frame_cookie;
              rt->jit_active_stack_map_count = previous_stack_map_count;
-@@ -21470,12 +21568,21 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -21490,12 +21588,21 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
                  b->jit_function_id == entry_function_id &&
                  b->jit_generation == entry_generation &&
                  jit_exit.kind == JS_JIT_EXIT_DONE &&
