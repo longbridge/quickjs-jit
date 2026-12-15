@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `quickjs-jit-sys` exports `JS_FreeRetiredModules`, which frees evaluated modules a host names as
+  retired once nothing else references them, so hosts that reload code under new module names
+  no longer keep every old generation until the context is freed.
 - `quickjs-jit-sys` checks at compile time that the bindings declare `size_t` as wide as
   `usize`, so bindings with the wrong width for the target (such as a Linux file reused for
   Windows, where `size_t` must be 64-bit) fail the build instead of corrupting memory.
