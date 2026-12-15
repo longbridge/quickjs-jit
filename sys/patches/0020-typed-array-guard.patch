@@ -54,10 +54,10 @@ index d693311..2004887 100644
  #define JS_JIT_FEEDBACK_ARRAY_LENGTH (1U << 7)
  #define JS_JIT_FEEDBACK_ARRAY_EXOTIC (1U << 8)
 diff --git a/quickjs.c b/quickjs.c
-index 6bf0923..8c5f27d 100644
+index 0b14f2c..7e3a59a 100644
 --- a/quickjs.c
 +++ b/quickjs.c
-@@ -63507,6 +63507,124 @@ static JSValue js_typed_array_get_length(JSContext *ctx, JSValueConst this_val)
+@@ -63628,6 +63628,124 @@ static JSValue js_typed_array_get_length(JSContext *ctx, JSValueConst this_val)
      return js_int32(p->u.array.count);
  }
  

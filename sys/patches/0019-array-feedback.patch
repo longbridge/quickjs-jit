@@ -42,10 +42,10 @@ index c93aa81..d693311 100644
  #define JS_JIT_FEEDBACK_NEGATIVE_ZERO (1U << 1)
  #define JS_JIT_FEEDBACK_NAN (1U << 2)
 diff --git a/quickjs.c b/quickjs.c
-index d36c24e..6bf0923 100644
+index 2b567c2..0b14f2c 100644
 --- a/quickjs.c
 +++ b/quickjs.c
-@@ -2868,6 +2868,60 @@ static void qjsjit_record_feedback(JSRuntime *rt, JSFunctionBytecode *b,
+@@ -2864,6 +2864,60 @@ static void qjsjit_record_feedback(JSRuntime *rt, JSFunctionBytecode *b,
      rt->jit_backend_active_depth--;
  }
  
@@ -106,7 +106,7 @@ index d36c24e..6bf0923 100644
  static void qjsjit_record_binary_feedback(JSRuntime *rt, JSFunctionBytecode *b,
                                            uint32_t pc, uint32_t lhs_type,
                                            uint32_t rhs_type,
-@@ -21448,6 +21502,12 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -21468,6 +21522,12 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
                  JSShapeProperty *prs;
  
                  atom = JS_ATOM_length;
@@ -119,7 +119,7 @@ index d36c24e..6bf0923 100644
  
                  obj = sp[-1];
                  if (likely(JS_VALUE_GET_TAG(obj) == JS_TAG_OBJECT)) {
-@@ -23278,6 +23338,11 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -23298,6 +23358,11 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
              {
                  JSValue val;
  
@@ -131,7 +131,7 @@ index d36c24e..6bf0923 100644
                  /* fast path: regular/typed array element by int index */
                  if (likely(JS_VALUE_GET_TAG(sp[-2]) == JS_TAG_OBJECT &&
                             JS_VALUE_GET_TAG(sp[-1]) == JS_TAG_INT)) {
-@@ -23383,6 +23448,12 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -23403,6 +23468,12 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
                  uint32_t idx;
                  JSObject *p;
  

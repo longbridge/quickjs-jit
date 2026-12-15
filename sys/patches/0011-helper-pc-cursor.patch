@@ -1,8 +1,8 @@
 diff --git a/quickjs.c b/quickjs.c
-index 7272fe8..20d30b6 100644
+index 84e48c6..7bd7f52 100644
 --- a/quickjs.c
 +++ b/quickjs.c
-@@ -928,6 +928,7 @@ typedef struct JSFunctionBytecode {
+@@ -930,6 +930,7 @@ typedef struct JSFunctionBytecode {
      uint64_t jit_function_id;
      uint64_t jit_generation;
      uint8_t jit_feedback_disabled;
@@ -10,7 +10,7 @@ index 7272fe8..20d30b6 100644
  #endif
  } JSFunctionBytecode;
  
-@@ -3248,6 +3249,7 @@ int JS_JitInvalidateFunction(JSContext *ctx, JSValueConst function)
+@@ -3244,6 +3245,7 @@ int JS_JitInvalidateFunction(JSContext *ctx, JSValueConst function)
      old_generation = b->jit_generation;
      b->jit_generation = ++ctx->rt->jit_next_generation;
      b->jit_feedback_disabled = 0;
@@ -18,7 +18,7 @@ index 7272fe8..20d30b6 100644
      qjsjit_retire_identity(ctx->rt, b->jit_function_id, old_generation);
      return JS_JIT_BACKEND_OK;
  }
-@@ -19175,12 +19177,18 @@ static bool qjsjit_valid_pc(JSFunctionBytecode *b, const uint8_t *pc,
+@@ -19195,12 +19197,18 @@ static bool qjsjit_valid_pc(JSFunctionBytecode *b, const uint8_t *pc,
  
      if (value < start || (allow_end ? value > end : value >= end))
          return false;

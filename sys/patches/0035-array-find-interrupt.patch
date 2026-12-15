@@ -1,8 +1,8 @@
 diff --git a/quickjs.c b/quickjs.c
-index 3fec178..133831f 100644
+index 6f51818..10d6b3b 100644
 --- a/quickjs.c
 +++ b/quickjs.c
-@@ -48693,6 +48693,7 @@ static JSValue js_array_find(JSContext *ctx, JSValueConst this_val,
+@@ -48792,6 +48792,7 @@ static JSValue js_array_find(JSContext *ctx, JSValueConst this_val,
              }
          }
          JS_FreeValue(ctx, val);

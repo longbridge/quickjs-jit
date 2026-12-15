@@ -57,10 +57,10 @@ index 6bd0eb5..c7ae8bf 100644
   * values iterator. It performs no allocation, throw, finalization or VM
   * reentry. VALUE is returned only when the live iterator is an Array values
 diff --git a/quickjs.c b/quickjs.c
-index 12439de..920da63 100644
+index 8f7cf4f..3ca3446 100644
 --- a/quickjs.c
 +++ b/quickjs.c
-@@ -48910,6 +48910,273 @@ static JSValue js_array_push(JSContext *ctx, JSValueConst this_val,
+@@ -49009,6 +49009,273 @@ static JSValue js_array_push(JSContext *ctx, JSValueConst this_val,
      return JS_EXCEPTION;
  }
  

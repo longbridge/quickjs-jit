@@ -3,8 +3,10 @@
 Patches in this directory are applied in lexical order to the public QuickJS
 submodule baseline after its sources are copied into Cargo's `OUT_DIR`.
 
-The baseline is quickjs-ng `0fdea21` (v0.16.2 plus 26 commits), the revision
-rquickjs 0.14.0 pins. The patches were written against v0.15.1 (`fd0a021`) and
+The baseline is quickjs-ng `d7215b0` (v0.18.0). It was `0fdea21` (v0.16.2 plus
+26 commits, the revision rquickjs 0.14.0 pins) until the patches were rebased
+onto v0.18.0; that rebase applied textually and only 0029 needed a change
+(0.18 passes `JSContext *` to `JSInterruptHandler`). The patches were written against v0.15.1 (`fd0a021`) and
 rebased onto it one by one; `0033-quickjs-ng-0.16.patch` holds what 0.16 needs
 beyond the textual rebase (see below). Regenerate this directory and the
 fingerprints in `build_support/patch.rs` from a branch of `sys/quickjs` with

@@ -1,8 +1,8 @@
 diff --git a/quickjs.c b/quickjs.c
-index cfc8a94..60ef6a4 100644
+index b2ba613..48274e0 100644
 --- a/quickjs.c
 +++ b/quickjs.c
-@@ -20583,8 +20583,6 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -20603,8 +20603,6 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
          var_buf[i] = JS_UNDEFINED;
  
      stack_buf = var_buf + b->var_count;
@@ -11,7 +11,7 @@ index cfc8a94..60ef6a4 100644
      sf->var_refs = (JSVarRef **)(stack_buf + stack_allocated_size);
      sf->var_ref_count = b->var_ref_count;
      for(i = 0; i < b->var_ref_count; i++)
-@@ -20605,8 +20603,7 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -20625,8 +20623,7 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
  #endif
  
  #ifdef CONFIG_JIT_ABI
@@ -21,7 +21,7 @@ index cfc8a94..60ef6a4 100644
          uint32_t call_types[8];
          for (i = 0; i < argc; i++) {
              qjsjit_unpoison_slot(&arg_buf[i]);
-@@ -20742,6 +20739,10 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -20762,6 +20759,10 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
                  goto restart;
              }
  
@@ -32,7 +32,7 @@ index cfc8a94..60ef6a4 100644
              memset(&frame, 0, sizeof(frame));
              frame.struct_size = sizeof(frame);
              frame.flags = b->is_strict_mode ? JS_JIT_FUNCTION_STRICT : 0;
-@@ -21386,10 +21387,12 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -21406,10 +21407,12 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
              ret_val = *--sp;
  #ifdef CONFIG_JIT_ABI
              {
@@ -49,7 +49,7 @@ index cfc8a94..60ef6a4 100644
              }
  #endif
              goto done;
-@@ -21397,10 +21400,12 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -21417,10 +21420,12 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
              ret_val = JS_UNDEFINED;
  #ifdef CONFIG_JIT_ABI
              {
@@ -66,7 +66,7 @@ index cfc8a94..60ef6a4 100644
              }
  #endif
              goto done;
-@@ -21987,13 +21992,15 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -22007,13 +22012,15 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
  #ifdef CONFIG_JIT_ABI
                  uint8_t *next_pc;
                  uint32_t condition_type;
@@ -83,7 +83,7 @@ index cfc8a94..60ef6a4 100644
  #endif
                  if ((uint32_t)JS_VALUE_GET_TAG(op1) <= JS_TAG_UNDEFINED) {
                      res = JS_VALUE_GET_INT(op1);
-@@ -22001,10 +22008,12 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -22021,10 +22028,12 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
                      res = JS_ToBoolFree(ctx, op1);
                  }
  #ifdef CONFIG_JIT_ABI
@@ -100,7 +100,7 @@ index cfc8a94..60ef6a4 100644
  #endif
                  sp--;
                  if (res) {
-@@ -22028,13 +22037,15 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -22048,13 +22057,15 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
  #ifdef CONFIG_JIT_ABI
                  uint8_t *next_pc;
                  uint32_t condition_type;
@@ -117,7 +117,7 @@ index cfc8a94..60ef6a4 100644
  #endif
                  if ((uint32_t)JS_VALUE_GET_TAG(op1) <= JS_TAG_UNDEFINED) {
                      res = JS_VALUE_GET_INT(op1);
-@@ -22042,10 +22053,12 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -22062,10 +22073,12 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
                      res = JS_ToBoolFree(ctx, op1);
                  }
  #ifdef CONFIG_JIT_ABI
@@ -134,7 +134,7 @@ index cfc8a94..60ef6a4 100644
  #endif
                  sp--;
                  if (!res) {
-@@ -22069,13 +22082,15 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -22089,13 +22102,15 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
  #ifdef CONFIG_JIT_ABI
                  uint8_t *next_pc;
                  uint32_t condition_type;
@@ -151,7 +151,7 @@ index cfc8a94..60ef6a4 100644
  #endif
                  if ((uint32_t)JS_VALUE_GET_TAG(op1) <= JS_TAG_UNDEFINED) {
                      res = JS_VALUE_GET_INT(op1);
-@@ -22083,10 +22098,12 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -22103,10 +22118,12 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
                      res = JS_ToBoolFree(ctx, op1);
                  }
  #ifdef CONFIG_JIT_ABI
@@ -168,7 +168,7 @@ index cfc8a94..60ef6a4 100644
  #endif
                  sp--;
                  if (res) {
-@@ -22110,13 +22127,15 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -22130,13 +22147,15 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
  #ifdef CONFIG_JIT_ABI
                  uint8_t *next_pc;
                  uint32_t condition_type;
@@ -185,7 +185,7 @@ index cfc8a94..60ef6a4 100644
  #endif
                  if ((uint32_t)JS_VALUE_GET_TAG(op1) <= JS_TAG_UNDEFINED) {
                      res = JS_VALUE_GET_INT(op1);
-@@ -22124,10 +22143,12 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -22144,10 +22163,12 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
                      res = JS_ToBoolFree(ctx, op1);
                  }
  #ifdef CONFIG_JIT_ABI
@@ -202,7 +202,7 @@ index cfc8a94..60ef6a4 100644
  #endif
                  sp--;
                  if (!res) {
-@@ -23322,10 +23343,12 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -23342,10 +23363,12 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
                  uint32_t tag;
  #ifdef CONFIG_JIT_ABI
                  uint32_t conversion_types[2];
@@ -216,7 +216,7 @@ index cfc8a94..60ef6a4 100644
  #endif
                  tag = JS_VALUE_GET_TAG(op1);
                  if (tag == JS_TAG_INT || JS_TAG_IS_FLOAT64(tag)) {
-@@ -23335,10 +23358,12 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -23355,10 +23378,12 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
                          goto exception;
                  }
  #ifdef CONFIG_JIT_ABI
@@ -233,7 +233,7 @@ index cfc8a94..60ef6a4 100644
  #endif
              }
              BREAK;
-@@ -23350,10 +23375,12 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -23370,10 +23395,12 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
                  double d;
  #ifdef CONFIG_JIT_ABI
                  uint32_t conversion_types[2];
@@ -247,7 +247,7 @@ index cfc8a94..60ef6a4 100644
  #endif
                  tag = JS_VALUE_GET_TAG(op1);
                  if (tag == JS_TAG_INT) {
-@@ -23378,10 +23405,12 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
+@@ -23398,10 +23425,12 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
                          goto exception;
                  }
  #ifdef CONFIG_JIT_ABI

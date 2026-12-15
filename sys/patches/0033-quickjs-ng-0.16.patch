@@ -1,17 +1,17 @@
 diff --git a/quickjs.c b/quickjs.c
-index 920da63..3fec178 100644
+index 3ca3446..6f51818 100644
 --- a/quickjs.c
 +++ b/quickjs.c
-@@ -2525,7 +2525,7 @@ void JS_SetRuntimeOpaque(JSRuntime *rt, void *opaque)
+@@ -2521,7 +2521,7 @@ void JS_SetRuntimeOpaque(JSRuntime *rt, void *opaque)
  }
  
  #ifdef CONFIG_JIT_ABI
 -#define QJSJIT_SOURCE_REVISION UINT64_C(0xfd0a0210b7be0095)
-+#define QJSJIT_SOURCE_REVISION UINT64_C(0x0fdea21ff1090084)
++#define QJSJIT_SOURCE_REVISION UINT64_C(0xd7215b0ad3fc2c56)
  #include "quickjs-jit-opcodes.generated.h"
  #include "quickjs-jit-helpers.generated.h"
  #define QJSJIT_OPCODE_FINGERPRINT QJSJIT_GENERATED_OPCODE_FINGERPRINT
-@@ -2821,21 +2821,18 @@ static void qjsjit_init_element_layout(JSJitElementLayout *out)
+@@ -2817,21 +2817,18 @@ static void qjsjit_init_element_layout(JSJitElementLayout *out)
  
  /* Generated code increments and decrements the reference count of every
   * JS_VALUE_HAS_REF_COUNT payload in place and calls JS_JitHelperFree only
@@ -41,7 +41,7 @@ index 920da63..3fec178 100644
  _Static_assert(JS_TAG_FIRST == JS_TAG_BIG_INT && JS_TAG_OBJECT == -1,
                 "JIT inline refcount tag interval");
  
-@@ -2849,8 +2846,8 @@ static uint64_t qjsjit_value_layout(void)
+@@ -2845,8 +2842,8 @@ static uint64_t qjsjit_value_layout(void)
  #else
      hash = qjsjit_hash_u64(hash, 0);
  #endif
@@ -52,7 +52,7 @@ index 920da63..3fec178 100644
      return hash;
  }
  
-@@ -7174,7 +7171,7 @@ static void qjsjit_remember_shape(JSContext *ctx, JSObject *receiver)
+@@ -7181,7 +7178,7 @@ static void qjsjit_remember_shape(JSContext *ctx, JSObject *receiver)
      /* Charge atom storage conservatively, including atoms shared by entries.
         Long guest property names must not escape the retention budget. */
      for (i = 0; i < shape->prop_count; i++) {
@@ -61,7 +61,7 @@ index 920da63..3fec178 100644
          if (atom != JS_ATOM_NULL && !__JS_AtomIsTaggedInt(atom)) {
              JSAtomStruct *str = ctx->rt->atom_array[atom];
              bytes += sizeof(*str) + ((size_t)str->len << str->is_wide_char) +
-@@ -48965,8 +48962,8 @@ static int qjsjit_object_literal(JSContext *ctx, const uint32_t *atoms,
+@@ -49064,8 +49061,8 @@ static int qjsjit_object_literal(JSContext *ctx, const uint32_t *atoms,
              sh->prop_size < count)
              continue;
          for (i = 0; i < count; i++) {
@@ -72,7 +72,7 @@ index 920da63..3fec178 100644
                  break;
          }
          if (i == count)
-@@ -48999,7 +48996,7 @@ static int qjsjit_object_literal(JSContext *ctx, const uint32_t *atoms,
+@@ -49098,7 +49095,7 @@ static int qjsjit_object_literal(JSContext *ctx, const uint32_t *atoms,
      p->prop = props;
      for (i = 0; i < count; i++)
          props[i].u.value = js_dup(values[i]);
@@ -81,7 +81,7 @@ index 920da63..3fec178 100644
      add_gc_object(rt, &p->header, JS_GC_OBJ_TYPE_JS_OBJECT);
      *out = JS_MKPTR(JS_TAG_OBJECT, p);
      return JS_JIT_OBJECT_OK;
-@@ -49101,7 +49098,7 @@ static int qjsjit_array_push_one(JSContext *ctx, JSValueConst function,
+@@ -49200,7 +49197,7 @@ static int qjsjit_array_push_one(JSContext *ctx, JSValueConst function,
          !realm->std_array_prototype)
          return JS_JIT_OBJECT_MISS;
      if (JS_VALUE_GET_TAG(p->prop[0].u.value) != JS_TAG_INT ||

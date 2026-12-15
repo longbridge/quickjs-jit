@@ -1,8 +1,8 @@
 diff --git a/quickjs.c b/quickjs.c
-index 74c8113..1b0b750 100644
+index d0e60bc..af86450 100644
 --- a/quickjs.c
 +++ b/quickjs.c
-@@ -2798,6 +2798,26 @@ static void qjsjit_init_element_layout(JSJitElementLayout *out)
+@@ -2794,6 +2794,26 @@ static void qjsjit_init_element_layout(JSJitElementLayout *out)
      out->float64_array_class_id = JS_CLASS_FLOAT64_ARRAY;
  }
  
@@ -29,7 +29,7 @@ index 74c8113..1b0b750 100644
  static uint64_t qjsjit_value_layout(void)
  {
      uint64_t hash = qjsjit_layout_start(sizeof(JSValue), _Alignof(JSValue));
-@@ -2808,6 +2828,8 @@ static uint64_t qjsjit_value_layout(void)
+@@ -2804,6 +2824,8 @@ static uint64_t qjsjit_value_layout(void)
  #else
      hash = qjsjit_hash_u64(hash, 0);
  #endif

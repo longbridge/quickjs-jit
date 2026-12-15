@@ -1992,8 +1992,8 @@ mod production_osr_validation_tests {
         frame: *mut qjs::JSJitExecFrame,
     ) -> qjs::JSJitExit {
         let frame = unsafe { &mut *frame };
-        let case = unsafe { (*frame.arg_buf).u.int32 };
-        unsafe { (*frame.var_buf).u.int32 += 1 };
+        let case = unsafe { (*frame.arg_buf).u.uint64 as i32 };
+        unsafe { (*frame.var_buf).u.uint64 = ((*frame.var_buf).u.uint64 as i32 + 1) as u32 as u64 };
         frame.pc = unsafe { frame.bytecode_start.add(2) };
         match case {
             6 => frame.arg_buf = core::ptr::NonNull::dangling().as_ptr(),
@@ -2124,7 +2124,7 @@ mod production_osr_validation_tests {
                     rejected.kind,
                     qjs::JSJitExitKind_JS_JIT_EXIT_RETRY_INTERPRETER
                 );
-                assert_eq!(unsafe { locals[0].u.int32 }, 0);
+                assert_eq!(unsafe { locals[0].u.uint64 as i32 }, 0);
                 assert_eq!(bytes(&frame), rejected_before);
                 assert!(!unsafe { qjs::JS_HasException(frame.ctx) });
                 frame.frame_cookie = 9;
@@ -2140,7 +2140,11 @@ mod production_osr_validation_tests {
                 }
 
                 let exit = unsafe { production_entry_trampoline(&mut frame) };
-                assert_eq!(unsafe { locals[0].u.int32 }, 1, "native effect runs once");
+                assert_eq!(
+                    unsafe { locals[0].u.uint64 as i32 },
+                    1,
+                    "native effect runs once"
+                );
                 assert_eq!(
                     bytes(&frame),
                     bytes(&expected_frame),

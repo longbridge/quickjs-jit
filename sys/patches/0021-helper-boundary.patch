@@ -1,8 +1,8 @@
 diff --git a/quickjs.c b/quickjs.c
-index 8c5f27d..74c8113 100644
+index 7e3a59a..d0e60bc 100644
 --- a/quickjs.c
 +++ b/quickjs.c
-@@ -447,6 +447,11 @@ struct JSRuntime {
+@@ -449,6 +449,11 @@ struct JSRuntime {
      struct JSJitInlineState *jit_inline_top;
      size_t jit_inline_bytes;
      uint32_t jit_inline_depth;
@@ -14,7 +14,7 @@ index 8c5f27d..74c8113 100644
      uint64_t jit_helper_dup_count;
      uint64_t jit_helper_free_count;
  #ifdef CONFIG_JIT_TEST_SUPPORT
-@@ -502,6 +507,7 @@ typedef struct JSJitInlineState {
+@@ -504,6 +509,7 @@ typedef struct JSJitInlineState {
      uint32_t value_count, argc, argument_slots;
      uint32_t call_base, call_operands, continuation_pc;
      uint64_t function_id, generation;
@@ -22,7 +22,7 @@ index 8c5f27d..74c8113 100644
      bool resumed_exception, values_consumed;
  } JSJitInlineState;
  #endif
-@@ -966,6 +972,10 @@ typedef struct JSFunctionBytecode {
+@@ -968,6 +974,10 @@ typedef struct JSFunctionBytecode {
      uint64_t jit_generation;
      uint8_t jit_feedback_disabled;
      int jit_validated_pc_offset; /* known instruction boundary, initially zero */
@@ -33,7 +33,7 @@ index 8c5f27d..74c8113 100644
  #endif
  } JSFunctionBytecode;
  
-@@ -3857,6 +3867,10 @@ void JS_FreeRuntime(JSRuntime *rt)
+@@ -3853,6 +3863,10 @@ void JS_FreeRuntime(JSRuntime *rt)
      JS_FreeValueRT(rt, rt->current_exception);
  #ifdef CONFIG_JIT_ABI
      JS_FreeValueRT(rt, rt->jit_uncatchable_exception);
@@ -44,7 +44,7 @@ index 8c5f27d..74c8113 100644
  #endif
  
      list_for_each_safe(el, el1, &rt->job_list) {
-@@ -8862,6 +8876,12 @@ static void compute_bytecode_size(JSFunctionBytecode *b, JSMemoryUsage_helper *h
+@@ -8869,6 +8883,12 @@ static void compute_bytecode_size(JSFunctionBytecode *b, JSMemoryUsage_helper *h
      if (b->byte_code_buf) {
          hp->js_func_code_size += b->byte_code_len;
      }
@@ -57,7 +57,7 @@ index 8c5f27d..74c8113 100644
      memory_used_count++;
      js_func_size += b->source_len + 1;
      if (b->pc2line_len) {
-@@ -19409,16 +19429,13 @@ static void qjsjit_clear_scratch(JSContext *ctx, JSValue *stack_base,
+@@ -19429,16 +19449,13 @@ static void qjsjit_clear_scratch(JSContext *ctx, JSValue *stack_base,
          *stack_top = scratch;
  }
  
@@ -76,7 +76,7 @@ index 8c5f27d..74c8113 100644
      /* Published bytecode instruction lengths are immutable. Reuse only a
         proven boundary at or before this query; backward branches rescan. */
      if (value - start >= (uintptr_t)b->jit_validated_pc_offset)
-@@ -19442,6 +19459,61 @@ static bool qjsjit_valid_pc(JSFunctionBytecode *b, const uint8_t *pc,
+@@ -19462,6 +19479,61 @@ static bool qjsjit_valid_pc(JSFunctionBytecode *b, const uint8_t *pc,
      return allow_end && pc == b->byte_code_buf + b->byte_code_len;
  }
  
@@ -138,7 +138,7 @@ index 8c5f27d..74c8113 100644
  static bool qjsjit_is_uncatchable_sentinel(JSRuntime *rt, JSValueConst value)
  {
      return JS_VALUE_GET_TAG(value) == JS_TAG_OBJECT &&
-@@ -19486,8 +19558,10 @@ static void qjsjit_reject_exit(JSContext *ctx, JSValue *result,
+@@ -19506,8 +19578,10 @@ static void qjsjit_reject_exit(JSContext *ctx, JSValue *result,
   * a forged identity/cookie/map/index can never read, duplicate or free the
   * value used by a caller to detect accidental touching.
   */
@@ -151,7 +151,7 @@ index 8c5f27d..74c8113 100644
  {
      JSValue result = JS_UNDEFINED;
  
-@@ -19542,8 +19616,10 @@ static JSJitHelperStatus qjsjit_validate_helper_frame_state(
+@@ -19562,8 +19636,10 @@ static JSJitHelperStatus qjsjit_validate_helper_frame_state(
          return qjsjit_reject_helper(frame, "invalid JIT helper entry");
      if (has_stack_map && stack_map_id >= frame->entry.stack_map_count)
          return qjsjit_reject_helper(frame, "invalid JIT helper stack map");
@@ -163,7 +163,7 @@ index 8c5f27d..74c8113 100644
          return qjsjit_reject_helper(frame, "invalid JIT helper state");
  
      sf = rt->current_stack_frame;
-@@ -20596,6 +20672,72 @@ static void qjsjit_inline_activate(JSRuntime *rt, JSJitExecFrame *view)
+@@ -20616,6 +20692,72 @@ static void qjsjit_inline_activate(JSRuntime *rt, JSJitExecFrame *view)
      rt->jit_active_helper_abi_version = view ? view->entry.helper_abi_version : 0;
  }
  
@@ -236,7 +236,7 @@ index 8c5f27d..74c8113 100644
  /* Free only runtime-owned storage, never a pointer supplied in the mutable
   * public view. Interpreter completion has already consumed its local range. */
  static void qjsjit_inline_destroy(JSRuntime *rt, JSJitInlineState *state)
-@@ -20615,7 +20757,7 @@ static void qjsjit_inline_destroy(JSRuntime *rt, JSJitInlineState *state)
+@@ -20635,7 +20777,7 @@ static void qjsjit_inline_destroy(JSRuntime *rt, JSJitInlineState *state)
      JS_FreeValueRT(rt, state->sf.cur_func);
      JS_FreeValueRT(rt, state->this_value);
      JS_FreeValueRT(rt, state->new_target);
@@ -245,7 +245,7 @@ index 8c5f27d..74c8113 100644
  }
  
  /* Native code must never leave a live shadow frame behind. Reject without
-@@ -20655,10 +20797,10 @@ JSJitHelperStatus JS_JitInlineEnter(JSJitExecFrame *caller,
+@@ -20675,10 +20817,10 @@ JSJitHelperStatus JS_JitInlineEnter(JSJitExecFrame *caller,
      rt = caller->rt;
      if (call_kind > JS_JIT_INLINE_CALL_METHOD || argc > UINT16_MAX)
          return JS_JIT_HELPER_GUARD_MISS;
@@ -258,7 +258,7 @@ index 8c5f27d..74c8113 100644
          caller->pc != caller_b->byte_code_buf + call_pc)
          return qjsjit_reject_helper(caller, "invalid inline call PC");
      opcode = caller_b->byte_code_buf[call_pc];
-@@ -20707,7 +20849,7 @@ JSJitHelperStatus JS_JitInlineEnter(JSJitExecFrame *caller,
+@@ -20727,7 +20869,7 @@ JSJitHelperStatus JS_JitInlineEnter(JSJitExecFrame *caller,
          return JS_JIT_HELPER_GUARD_MISS;
      /* Unlike js_malloc(ctx), this does not manufacture an OOM exception for
       * an optional optimization. Quota/allocation failure is pre-effect miss. */
@@ -267,7 +267,7 @@ index 8c5f27d..74c8113 100644
      if (!state)
          return JS_JIT_HELPER_GUARD_MISS;
      /* Every decline happens before this exactly-once entry checkpoint: a
-@@ -20789,7 +20931,7 @@ JSJitHelperStatus JS_JitInlineEnter(JSJitExecFrame *caller,
+@@ -20809,7 +20951,7 @@ JSJitHelperStatus JS_JitInlineEnter(JSJitExecFrame *caller,
  poll_failed:
      rt->jit_inline_depth--;
      rt->jit_inline_bytes -= bytes;
@@ -276,7 +276,7 @@ index 8c5f27d..74c8113 100644
      return JS_JIT_HELPER_EXCEPTION;
  }
  
-@@ -40818,6 +40960,10 @@ static void free_function_bytecode(JSRuntime *rt, JSFunctionBytecode *b)
+@@ -40907,6 +41049,10 @@ static void free_function_bytecode(JSRuntime *rt, JSFunctionBytecode *b)
      JS_FreeAtomRT(rt, b->filename);
      js_free_rt(rt, b->pc2line_buf);
      js_free_rt(rt, b->source);
