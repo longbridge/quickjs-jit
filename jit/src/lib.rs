@@ -2601,7 +2601,12 @@ impl ProductionBackend {
     /// the bounded profitability trial is over (or cannot run without
     /// baseline samples), or its baseline artifact is installed and the
     /// optimizing tier is terminally blacklisted, so neither hot counts nor
-    /// baseline timing feed a pending promotion. Hot counts, call feedback
+    /// baseline timing feed a pending promotion. A baseline whose optimizing
+    /// trial is deferred (`Cold` with a kept snapshot in `tier2_deferred`) is
+    /// granted too: the deferred trial is re-checked by maintenance, which
+    /// invalidates every grant first, so sampling it once per grant only
+    /// delays the re-check. Without this, small hot callees stayed on the
+    /// per-call enter/exit path and ran slower than the interpreter. Hot counts, call feedback
     /// and timing are then only sampled on the full call that renews each
     /// fast-entry grant.
     fn fast_entry_steady(&self, key: runtime::FunctionKey) -> Option<runtime::Tier> {
@@ -2620,13 +2625,16 @@ impl ProductionBackend {
             runtime::Tier::Baseline => {
                 // Baseline-only refresh probing consumes every hot event.
                 self.config.tier_policy() != JitTierPolicy::BaselineOnly
-                    && optimizing == runtime::CompileState::Blacklisted
+                    && (optimizing == runtime::CompileState::Blacklisted
+                        || (optimizing == runtime::CompileState::Cold
+                            && self.tier2_deferred.contains_key(&key)))
                     && matches!(
                         self.coordinator.tier_state(key, runtime::Tier::Baseline),
                         runtime::CompileState::Installed(_)
                     )
                     && !self.optimizing_requested.contains(&key)
-                    && !self.optimizing_snapshots.contains_key(&key)
+                    && (!self.optimizing_snapshots.contains_key(&key)
+                        || self.tier2_deferred.contains_key(&key))
             }
         };
         steady.then_some(tier)
