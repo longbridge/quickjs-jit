@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## quickjs-jit 0.15.0 - 2026-12-16
+
+### Breaking Changes
+
+- The vendored quickjs-ng moves from `0fdea21` (0.16.2+) to 0.18.0 (`d7215b0`). All
+  integration patches were rebased; embedders get the new engine's behavior, including:
+  - out-of-memory and internal errors can no longer be caught by JavaScript (quickjs-ng
+    #1810/#1814); they reach the host as an exception from `eval`/`call` instead;
+  - `PredefinedAtom::Concat` is removed, as the `concat` atom no longer exists upstream;
+  - in `quickjs-jit-sys`, `JSValueUnion.int32` is now a zero-extended 64-bit field,
+    `JSInterruptHandler` takes the `JSContext *` and `JS_LoadModule` takes import
+    attributes; new bindings include `JS_GetPropertyValue`, `JS_SetPropertyValue`,
+    `JS_NewPrivateSymbol`, `JS_SetDynamicImportFunc` and `JS_FinishDynamicImport`.
+
+### Changed
+
+- `Array.prototype.sort` sorts with a stable bottom-up merge sort instead of quicksort, so
+  sorting with a comparator makes fewer JavaScript calls; already sorted input costs n - 1
+  comparisons. Typed arrays keep the previous sort.
+- A JIT Baseline whose optimizing trial was deferred keeps fast entry instead of paying the
+  full native entry and exit on every call.
+
 ### Added
 
 - `quickjs-jit-sys` checks at compile time that the bindings declare `size_t` as wide as
@@ -23,6 +45,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   wrote its own flags (`/std:c11`, `--sysroot=...`) into the `CFLAGS` environment variable,
   which replaced whatever the user had set there; it now hands them to `cc` directly, so a
   user `CFLAGS` reaches the compiler on every target.
+- A local `Date` built from fields (`new Date(y, m, d, ...)` and the local setters) uses the
+  time zone offset at the resulting instant, as ECMA-262 `UTC(t)` requires, instead of the
+  offset at the fields read as UTC. On DST change days the result was off by the change
+  (`TZ=Australia/Sydney new Date(2026, 3, 5).getHours()` was 1). Windows is unchanged.
 
 ## quickjs-jit 0.14.2 - 2026-11-03
 

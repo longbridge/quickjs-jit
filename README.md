@@ -5,14 +5,14 @@ package is named `quickjs-jit`, while its Rust library name remains `rquickjs`
 for source compatibility:
 
 ```toml
-rquickjs = { package = "quickjs-jit", version = "=0.14.2" }
-rquickjs-jit = { package = "quickjs-jit-runtime", version = "=0.14.2", features = ["compiler"] }
+rquickjs = { package = "quickjs-jit", version = "=0.15.0" }
+rquickjs-jit = { package = "quickjs-jit-runtime", version = "=0.15.0", features = ["compiler"] }
 # Optional: LLRT's buffer, crypto, path, url and zlib modules
-quickjs-jit-stdlib = { version = "=0.14.2" }
+quickjs-jit-stdlib = { version = "=0.15.0" }
 ```
 
-quickjs-jit 0.14 is based on rquickjs 0.14.0 and quickjs-ng `0fdea21`
-(0.16.2+). All crates of a release share one version and pin each other
+quickjs-jit 0.15 is based on rquickjs 0.14.0 and quickjs-ng 0.18.0
+(`d7215b0`). All crates of a release share one version and pin each other
 exactly. The JIT ABI includes internal QuickJS structure layouts, so mixing
 runtime, core, or sys crates from different releases may compile but is
 rejected during JIT startup.
