@@ -570,7 +570,7 @@ mod test {
             .starts_with(b"retired:")
     }
 
-    fn free_retired_modules(ctx: &Ctx<'_>, owned_references: i32) -> usize {
+    fn free_retired_modules(ctx: &Ctx<'_>, owned_references: i32) -> qjs::size_t {
         unsafe {
             qjs::JS_RunGC(qjs::JS_GetRuntime(ctx.as_ptr()));
             qjs::JS_FreeRetiredModules(
@@ -647,14 +647,12 @@ mod test {
         test_with(|ctx| {
             for (name, source) in [
                 ("retired:dep", "export const word = 'kept';"),
+                ("retired:middle", "export { word } from 'retired:dep';"),
                 (
                     "retired:old",
                     "import { word } from 'retired:dep'; globalThis.caption = () => word;",
                 ),
-                (
-                    "live:keeper",
-                    "import { word } from 'retired:dep'; export { word };",
-                ),
+                ("live:keeper", "export { word } from 'retired:middle';"),
             ] {
                 Module::evaluate(ctx.clone(), name, source)
                     .unwrap()
@@ -693,6 +691,41 @@ mod test {
         })
     }
 
+    fn retire_with_headroom(ctx: &Ctx<'_>, headroom: i64) -> qjs::size_t {
+        unsafe {
+            let rt = qjs::JS_GetRuntime(ctx.as_ptr());
+            qjs::JS_RunGC(rt);
+            let mut usage = core::mem::zeroed();
+            qjs::JS_ComputeMemoryUsage(rt, &mut usage);
+            qjs::JS_SetMemoryLimit(rt, (usage.malloc_size + headroom) as _);
+            let freed = qjs::JS_FreeRetiredModules(
+                ctx.as_ptr(),
+                Some(is_retired),
+                core::ptr::null_mut(),
+                1,
+            );
+            qjs::JS_SetMemoryLimit(rt, qjs::size_t::MAX);
+            assert!(!ctx.has_exception(), "memory limit headroom {headroom}");
+            freed
+        }
+    }
+
+    #[test]
+    fn failed_module_name_conversion_aborts_retirement() {
+        test_with(|ctx| {
+            let long_name = std::format!("retired:{}", "é".repeat(512));
+            for name in ["retired:first", &long_name, "retired:last"] {
+                Module::evaluate(ctx.clone(), name, "")
+                    .unwrap()
+                    .finish::<()>()
+                    .unwrap();
+            }
+
+            assert_eq!(retire_with_headroom(&ctx, 128), 0);
+            assert_eq!(free_retired_modules(&ctx, 1), 3);
+        })
+    }
+
     #[test]
     fn retirement_under_a_memory_limit_keeps_lazy_namespace_exports() {
         for headroom in (0..1024).step_by(16) {
@@ -711,21 +744,7 @@ mod test {
                         .unwrap();
                 }
 
-                let freed = unsafe {
-                    let rt = qjs::JS_GetRuntime(ctx.as_ptr());
-                    qjs::JS_RunGC(rt);
-                    let mut usage = core::mem::zeroed();
-                    qjs::JS_ComputeMemoryUsage(rt, &mut usage);
-                    qjs::JS_SetMemoryLimit(rt, (usage.malloc_size + headroom) as _);
-                    let freed = qjs::JS_FreeRetiredModules(
-                        ctx.as_ptr(),
-                        Some(is_retired),
-                        core::ptr::null_mut(),
-                        1,
-                    );
-                    qjs::JS_SetMemoryLimit(rt, usize::MAX as _);
-                    freed
-                };
+                let freed = retire_with_headroom(&ctx, headroom);
                 let word: std::string::String = ctx.eval("globalThis.outer.inner.word").unwrap();
                 assert_eq!(word, "kept", "memory limit headroom {headroom}");
                 assert_eq!(freed + free_retired_modules(&ctx, 1), 3);

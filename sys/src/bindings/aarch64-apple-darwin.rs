@@ -1686,7 +1686,7 @@ unsafe extern "C" {
         >,
         opaque: *mut ::core::ffi::c_void,
         owned_references: ::core::ffi::c_int,
-    ) -> usize;
+    ) -> size_t;
 }
 unsafe extern "C" {
     pub fn JS_SetModulePrivateValue(
