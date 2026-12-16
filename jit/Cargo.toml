@@ -6,7 +6,7 @@ edition = "2021"
 rust-version = "1.87"
 license = "MIT"
 description = "Tiered JIT runtime for the quickjs-jit distribution"
-repository = "https://github.com/longbridge/rquickjs.git"
+repository = "https://github.com/longbridge/quickjs-jit"
 build = "build.rs"
 
 [lib]
