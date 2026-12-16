@@ -1,0 +1,19 @@
+diff --git a/quickjs.c b/quickjs.c
+index 81f4533..29d9ec5 100644
+--- a/quickjs.c
++++ b/quickjs.c
+@@ -29879,9 +29879,12 @@ static int js_parse_skip_parens_token(JSParseState *s, int *pbits, bool no_line_
+             }
+             break;
+         }
+-        /* last_tok is only used to recognize regexps */
++        /* last_tok is only used to recognize regexps. `of` is the for-of
++           keyword only right after the binding (`x of`, `[a] of`, `{a} of`);
++           elsewhere it is an identifier and a following '/' divides. */
+         if (s->token.val == TOK_IDENT &&
+-            (token_is_pseudo_keyword(s, JS_ATOM_of) ||
++            ((token_is_pseudo_keyword(s, JS_ATOM_of) &&
++              (last_tok == TOK_IDENT || last_tok == ']' || last_tok == '}')) ||
+              token_is_pseudo_keyword(s, JS_ATOM_yield))) {
+             last_tok = TOK_OF;
+         } else {

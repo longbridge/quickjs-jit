@@ -254,3 +254,9 @@ change days the result was off by the change (Sydney `new Date(2026, 3, 5)` at
 instants whose own offset agrees, the earlier one for a repeated time, and the
 offset before the transition for a skipped time. Drop the patch when quickjs-ng
 fixes `set_date_fields` upstream.
+
+`0038-skip-parens-of-identifier.patch` makes the arrow-function lookahead
+(`js_parse_skip_parens_token`) treat `of` as the `for…of` keyword only right
+after a binding (identifier, `]` or `}`). Elsewhere `of` is an identifier, so a
+following `/` is division rather than the start of a regular expression
+(longbridge/nsh#6350; minifiers can rename any variable to `of`).
