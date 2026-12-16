@@ -70,6 +70,7 @@ fn copy_patches(destination: &std::path::Path) {
         "0035-array-find-interrupt.patch",
         "0036-array-sort-merge.patch",
         "0037-local-date-offset.patch",
+        "0038-skip-parens-of-identifier.patch",
     ] {
         fs::copy(source.join(patch), destination.join(patch)).unwrap();
     }
