@@ -8,7 +8,7 @@ readme = "README.md"
 description = "QuickJS native bindings with the versioned JIT ABI"
 keywords = ["quickjs", "ecmascript", "javascript", "es6", "es2020"]
 categories = ["external-ffi-bindings"]
-repository = "https://github.com/longbridge/rquickjs.git"
+repository = "https://github.com/longbridge/quickjs-jit"
 include = [
     "Cargo.toml",
     "README.md",
