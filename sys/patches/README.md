@@ -254,3 +254,16 @@ change days the result was off by the change (Sydney `new Date(2026, 3, 5)` at
 instants whose own offset agrees, the earlier one for a repeated time, and the
 offset before the transition for a skipped time. Drop the patch when quickjs-ng
 fixes `set_date_fields` upstream.
+
+`0038-skip-parens-of-division.patch` fixes `js_parse_skip_parens_token()`'s
+speculative lookahead when `/` divides an identifier named `of`, a keyword
+property name (`o.if / 2`, `o.of / 2`), or a template literal (`` `8` / 2 ``)
+inside parentheses (longbridge/nsh#6350). Previously any `of` identifier became
+`TOK_OF` so `/` was scanned as a regular expression, and failed lookahead scans
+(`js_parse_regexp`, `js_parse_template_part`, `next_token`) left a pending
+exception on the context. `of` now becomes `TOK_OF` only inside a `for (...)`
+or `for await (...)` header after a left-hand-side token, property names after
+`.` / `?.` normalize to `TOK_IDENT`, closed template literals normalize to
+`TOK_STRING`, and speculative lookahead errors clear the pending exception.
+Drop the patch when quickjs-ng fixes both `of` and pending lookahead exceptions
+upstream.
