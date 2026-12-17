@@ -127,9 +127,10 @@ fn libquickjs_exports_only_prefixed_globals() {
             !(name.starts_with("JS_")
                 || name.starts_with("__JS")
                 || name.starts_with("qjsjit_")
-                // AddressSanitizer metadata, e.g. `__odr_asan_gen_qjsjit_*`.
-                || name.starts_with("__odr_asan")
-                || name.starts_with("__asan")
+                // AddressSanitizer metadata: `__odr_asan_gen_qjsjit_*`,
+                // `___asan_globals_registered`, and the
+                // `__start_asan_globals` / `__stop_asan_globals` section bounds.
+                || (name.starts_with("__") && name.contains("asan"))
                 // GCC's i686 PIC thunks.
                 || name.starts_with("__x86."))
         })
