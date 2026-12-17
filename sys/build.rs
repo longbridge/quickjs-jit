@@ -23,6 +23,91 @@ mod quickjs_patch;
 const WASI_SDK_VERSION_MAJOR: usize = 24;
 const WASI_SDK_VERSION_MINOR: usize = 0;
 
+/// Prefix for the global C symbols of `libquickjs.a` outside QuickJS's `JS_`
+/// namespace.
+///
+/// QuickJS gives its allocator helpers, regexp engine, Unicode tables and
+/// number formatting plain names such as `js_malloc`, `lre_exec` or `u32toa`.
+/// Other C libraries linked into the same binary use the same names (MuJS
+/// exports `js_malloc`, `js_realloc`, `js_free` and `js_strdup` with other
+/// signatures), and the linker then binds QuickJS's calls to the other
+/// library's definitions without any error. Each name in [`PREFIXED_SYMBOLS`]
+/// is renamed with a `-D<name>=qjsjit_<name>` define, and the Rust bindings
+/// link the renamed functions through `#[link_name]`, so the Rust names stay.
+/// `sys/tests/symbol_prefix.rs` checks that no other plain global remains in
+/// the archive built for the test's target and features.
+const SYMBOL_PREFIX: &str = "qjsjit_";
+
+const PREFIXED_SYMBOLS: &[&str] = &[
+    "cr_copy",
+    "cr_free",
+    "cr_init",
+    "cr_invert",
+    "cr_op",
+    "cr_op1",
+    "cr_realloc",
+    "cr_regexp_canonicalize",
+    "i32toa",
+    "i64toa",
+    "i64toa_radix",
+    "js_atod",
+    "js_calloc",
+    "js_calloc_rt",
+    "js_dtoa",
+    "js_dtoa_max_len",
+    "js_free",
+    "js_free_rt",
+    "js_malloc",
+    "js_malloc_rt",
+    "js_malloc_usable_size",
+    "js_malloc_usable_size_rt",
+    "js_mallocz",
+    "js_mallocz_rt",
+    "js_parse_error",
+    "js_realloc",
+    "js_realloc_rt",
+    "js_std_cmd",
+    "js_strdup",
+    "js_string_codePointRange",
+    "js_strndup",
+    "lre_canonicalize",
+    "lre_case_conv",
+    "lre_check_bytecode",
+    "lre_check_stack_overflow",
+    "lre_check_timeout",
+    "lre_compile",
+    "lre_ctype_bits",
+    "lre_exec",
+    "lre_get_alloc_count",
+    "lre_get_capture_count",
+    "lre_get_flags",
+    "lre_get_groupnames",
+    "lre_id_continue_table_ascii",
+    "lre_id_start_table_ascii",
+    "lre_is_case_ignorable",
+    "lre_is_cased",
+    "lre_is_id_continue",
+    "lre_is_id_start",
+    "lre_is_space_non_ascii",
+    "lre_is_white_space",
+    "lre_parse_escape",
+    "lre_realloc",
+    "qjsc_builtin_array_fromasync",
+    "qjsc_builtin_array_fromasync_size",
+    "qjsc_builtin_iterator_zip",
+    "qjsc_builtin_iterator_zip_keyed",
+    "qjsc_builtin_iterator_zip_keyed_size",
+    "qjsc_builtin_iterator_zip_size",
+    "u32toa",
+    "u64toa",
+    "u64toa_radix",
+    "unicode_general_category",
+    "unicode_normalize",
+    "unicode_prop",
+    "unicode_script",
+    "unicode_sequence_prop",
+];
+
 #[cfg(feature = "jit-abi")]
 #[derive(Debug)]
 struct JitOpcode {
@@ -612,6 +697,9 @@ fn main() {
     for (name, value) in &defines {
         builder.define(name, *value);
     }
+    for name in PREFIXED_SYMBOLS {
+        builder.define(name, format!("{SYMBOL_PREFIX}{name}").as_str());
+    }
 
     for src in &source_files {
         builder.file(out_dir.join(src));
@@ -772,6 +860,25 @@ fn unsigned_enums(bindings: &str) -> String {
     out
 }
 
+/// Links the bindings of the functions in [`PREFIXED_SYMBOLS`] to their
+/// renamed C symbols. Bindgen reads the header without the renaming defines,
+/// so the Rust items and `JSMallocFunctions` fields keep the QuickJS names.
+#[cfg(feature = "bindgen")]
+#[derive(Debug)]
+struct PrefixedLinkNames;
+
+#[cfg(feature = "bindgen")]
+impl bindgen_rs::callbacks::ParseCallbacks for PrefixedLinkNames {
+    fn generated_link_name_override(
+        &self,
+        item: bindgen_rs::callbacks::ItemInfo<'_>,
+    ) -> Option<String> {
+        PREFIXED_SYMBOLS
+            .contains(&item.name)
+            .then(|| format!("{SYMBOL_PREFIX}{}", item.name))
+    }
+}
+
 #[cfg(feature = "bindgen")]
 fn bindgen<'a, D, H, X, K, V>(out_dir: D, header_file: H, defines: X, add_cflags: Vec<String>)
 where
@@ -837,7 +944,8 @@ where
         .allowlist_var("QJSJIT.*")
         .opaque_type("FILE")
         .blocklist_type("FILE")
-        .blocklist_function("JS_DumpMemoryUsage");
+        .blocklist_function("JS_DumpMemoryUsage")
+        .parse_callbacks(Box::new(PrefixedLinkNames));
 
     if env::var("CARGO_CFG_TARGET_OS").unwrap() == "wasi" {
         builder = builder.clang_arg("-fvisibility=default");
@@ -847,7 +955,12 @@ where
 
     let bindings_file = out_dir.join("bindings.rs");
 
-    let mut text = name_anonymous_jit_enums(&bindings.to_string());
+    // Bindgen marks an overridden link name with `\u{1}` (use verbatim). Drop
+    // it so rustc adds the platform's symbol prefix, such as `_` on Apple.
+    let mut text = name_anonymous_jit_enums(&bindings.to_string()).replace(
+        &format!("#[link_name = \"\\u{{1}}{SYMBOL_PREFIX}"),
+        &format!("#[link_name = \"{SYMBOL_PREFIX}"),
+    );
     if env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
         text = unsigned_enums(&text);
     }
