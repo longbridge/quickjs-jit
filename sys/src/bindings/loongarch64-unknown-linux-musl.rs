@@ -390,6 +390,7 @@ unsafe extern "C" {
     pub fn JS_IsSameValueZero(ctx: *mut JSContext, op1: JSValue, op2: JSValue) -> bool;
 }
 unsafe extern "C" {
+    #[link_name = "qjsjit_js_string_codePointRange"]
     pub fn js_string_codePointRange(
         ctx: *mut JSContext,
         this_val: JSValue,
@@ -398,6 +399,7 @@ unsafe extern "C" {
     ) -> JSValue;
 }
 unsafe extern "C" {
+    #[link_name = "qjsjit_js_calloc_rt"]
     pub fn js_calloc_rt(
         rt: *mut JSRuntime,
         count: size_t,
@@ -405,12 +407,15 @@ unsafe extern "C" {
     ) -> *mut ::core::ffi::c_void;
 }
 unsafe extern "C" {
+    #[link_name = "qjsjit_js_malloc_rt"]
     pub fn js_malloc_rt(rt: *mut JSRuntime, size: size_t) -> *mut ::core::ffi::c_void;
 }
 unsafe extern "C" {
+    #[link_name = "qjsjit_js_free_rt"]
     pub fn js_free_rt(rt: *mut JSRuntime, ptr: *mut ::core::ffi::c_void);
 }
 unsafe extern "C" {
+    #[link_name = "qjsjit_js_realloc_rt"]
     pub fn js_realloc_rt(
         rt: *mut JSRuntime,
         ptr: *mut ::core::ffi::c_void,
@@ -418,21 +423,27 @@ unsafe extern "C" {
     ) -> *mut ::core::ffi::c_void;
 }
 unsafe extern "C" {
+    #[link_name = "qjsjit_js_malloc_usable_size_rt"]
     pub fn js_malloc_usable_size_rt(rt: *mut JSRuntime, ptr: *const ::core::ffi::c_void) -> size_t;
 }
 unsafe extern "C" {
+    #[link_name = "qjsjit_js_mallocz_rt"]
     pub fn js_mallocz_rt(rt: *mut JSRuntime, size: size_t) -> *mut ::core::ffi::c_void;
 }
 unsafe extern "C" {
+    #[link_name = "qjsjit_js_calloc"]
     pub fn js_calloc(ctx: *mut JSContext, count: size_t, size: size_t) -> *mut ::core::ffi::c_void;
 }
 unsafe extern "C" {
+    #[link_name = "qjsjit_js_malloc"]
     pub fn js_malloc(ctx: *mut JSContext, size: size_t) -> *mut ::core::ffi::c_void;
 }
 unsafe extern "C" {
+    #[link_name = "qjsjit_js_free"]
     pub fn js_free(ctx: *mut JSContext, ptr: *mut ::core::ffi::c_void);
 }
 unsafe extern "C" {
+    #[link_name = "qjsjit_js_realloc"]
     pub fn js_realloc(
         ctx: *mut JSContext,
         ptr: *mut ::core::ffi::c_void,
@@ -440,18 +451,22 @@ unsafe extern "C" {
     ) -> *mut ::core::ffi::c_void;
 }
 unsafe extern "C" {
+    #[link_name = "qjsjit_js_malloc_usable_size"]
     pub fn js_malloc_usable_size(ctx: *mut JSContext, ptr: *const ::core::ffi::c_void) -> size_t;
 }
 unsafe extern "C" {
+    #[link_name = "qjsjit_js_mallocz"]
     pub fn js_mallocz(ctx: *mut JSContext, size: size_t) -> *mut ::core::ffi::c_void;
 }
 unsafe extern "C" {
+    #[link_name = "qjsjit_js_strdup"]
     pub fn js_strdup(
         ctx: *mut JSContext,
         str_: *const ::core::ffi::c_char,
     ) -> *mut ::core::ffi::c_char;
 }
 unsafe extern "C" {
+    #[link_name = "qjsjit_js_strndup"]
     pub fn js_strndup(
         ctx: *mut JSContext,
         s: *const ::core::ffi::c_char,
@@ -2131,6 +2146,7 @@ unsafe extern "C" {
     pub fn JS_GetVersion() -> *const ::core::ffi::c_char;
 }
 unsafe extern "C" {
+    #[link_name = "qjsjit_js_std_cmd"]
     pub fn js_std_cmd(cmd: ::core::ffi::c_int, ...) -> usize;
 }
 pub const __JS_ATOM_NULL: _bindgen_ty_2 = 0;
