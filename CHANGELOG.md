@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## quickjs-jit 0.15.1 - 2026-12-17
+
+### Fixed
+
+- `quickjs-jit-sys` prefixes the global C symbols that QuickJS exports without the `JS_`
+  prefix (`js_malloc`, `js_free`, `js_realloc`, `js_strdup`, `lre_*`, `cr_*`, `u32toa` and
+  others, 67 in total) with `qjsjit_`, so a binary that also links another C library
+  defining the same names (such as MuJS through `mupdf-sys`) no longer binds QuickJS calls
+  to that library's allocator and crashes. The `JS_*` API and the Rust bindings are
+  unchanged (longbridge/nsh#6464, #56).
+- The parser's parenthesis lookahead no longer scans `/` after an `of` identifier as a
+  regular expression (`({ width: of / 2 })`, `for (let i = of / 2; ...)`), and failed
+  speculative scans no longer leave a pending `SyntaxError` on the context
+  (longbridge/nsh#6350, #55).
+
 ## quickjs-jit 0.15.0 - 2026-12-16
 
 ### Breaking Changes
