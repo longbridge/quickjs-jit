@@ -267,3 +267,15 @@ or `for await (...)` header after a left-hand-side token, property names after
 `TOK_STRING`, and speculative lookahead errors clear the pending exception.
 Drop the patch when quickjs-ng fixes both `of` and pending lookahead exceptions
 upstream.
+
+`0039-float-mod-fast-path.patch` gives `OP_mod` an inline path for two Number
+operands when either is a float64. Before, any float operand fell through to
+`js_binary_arith_slow` (numeric conversion, tag dispatch, then `fmod`), which
+apps hit as soon as an int32 product overflows, as in `((i * 7919) % 500000)`.
+Integral operands below 2^53 are exact in int64, so the remainder is taken in
+integer arithmetic (it equals `fmod` there, and a zero result keeps the
+dividend's sign); everything else calls `fmod` as before. The result is
+stored as int32 when it fits, so the arithmetic that follows stays on the int
+fast paths. Sorting 1,000,000 indices with
+`(a, b) => cents(b) - cents(a) || a - b` takes 890 ms instead of 1,084 ms;
+`arrayops` from the ten-program suite drops from 3,030 ms to 1,602 ms.

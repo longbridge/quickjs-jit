@@ -1,0 +1,33 @@
+diff --git a/quickjs.c b/quickjs.c
+--- a/quickjs.c
++++ b/quickjs.c
+@@ -24928,6 +24928,29 @@
+                     r = v1 % v2;
+                     sp[-2] = js_int32(r);
+                     sp--;
++                } else if (JS_TAG_IS_FLOAT64(JS_VALUE_GET_TAG(op1)) ||
++                           JS_TAG_IS_FLOAT64(JS_VALUE_GET_TAG(op2))) {
++                    /* Number % Number with a float64 operand (e.g. an int32
++                       product that overflowed): skip the generic slow path.
++                       Integral operands below 2^53 are exact in int64, and
++                       the int64 remainder equals fmod() there; the sign of a
++                       zero result follows the dividend. */
++                    double d1, d2, dr;
++                    if (!js_arith_to_float64(op1, &d1) ||
++                        !js_arith_to_float64(op2, &d2))
++                        goto binary_arith_slow;
++                    if (fabs(d1) < 0x1p53 && fabs(d2) < 0x1p53 &&
++                        d2 != 0 && d1 == (double)(int64_t)d1 &&
++                        d2 == (double)(int64_t)d2) {
++                        int64_t r = (int64_t)d1 % (int64_t)d2;
++                        dr = (r == 0 && signbit(d1)) ? -0.0 : (double)r;
++                    } else {
++                        JS_X87_FPCW_SAVE_AND_ADJUST(fpcw);
++                        dr = fmod(d1, d2);
++                        JS_X87_FPCW_RESTORE(fpcw);
++                    }
++                    sp[-2] = js_number(dr);
++                    sp--;
+                 } else {
+                     goto binary_arith_slow;
+                 }

@@ -71,6 +71,7 @@ fn copy_patches(destination: &std::path::Path) {
         "0036-array-sort-merge.patch",
         "0037-local-date-offset.patch",
         "0038-skip-parens-of-division.patch",
+        "0039-float-mod-fast-path.patch",
     ] {
         fs::copy(source.join(patch), destination.join(patch)).unwrap();
     }
