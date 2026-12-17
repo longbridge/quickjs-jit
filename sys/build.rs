@@ -34,7 +34,8 @@ const WASI_SDK_VERSION_MINOR: usize = 0;
 /// library's definitions without any error. Each name in [`PREFIXED_SYMBOLS`]
 /// is renamed with a `-D<name>=qjsjit_<name>` define, and the Rust bindings
 /// link the renamed functions through `#[link_name]`, so the Rust names stay.
-/// `sys/tests/symbol_prefix.rs` checks that no other plain global remains.
+/// `sys/tests/symbol_prefix.rs` checks that no other plain global remains in
+/// the archive built for the test's target and features.
 const SYMBOL_PREFIX: &str = "qjsjit_";
 
 const PREFIXED_SYMBOLS: &[&str] = &[

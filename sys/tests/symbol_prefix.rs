@@ -76,7 +76,8 @@ fn quickjs_does_not_call_foreign_js_allocator_symbols() {
 
 /// Every global defined in `libquickjs.a` is in the `JS_` namespace or carries
 /// the `qjsjit_` prefix. A new plain name after a QuickJS update fails here;
-/// add it to `PREFIXED_SYMBOLS` in `build.rs`.
+/// add it to `PREFIXED_SYMBOLS` in `build.rs`. Checks the current target and
+/// features only.
 #[cfg(all(unix, not(target_family = "wasm")))]
 #[test]
 fn libquickjs_exports_only_prefixed_globals() {
@@ -86,31 +87,52 @@ fn libquickjs_exports_only_prefixed_globals() {
         .arg(&archive)
         .output()
     {
-        Ok(output) if output.status.success() => output,
-        _ => {
-            eprintln!("skipping: `nm` is not available");
+        Ok(output) => output,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            eprintln!("skipping: `nm` is not installed");
             return;
         }
+        Err(error) => panic!("running nm on {}: {error}", archive.display()),
     };
+    assert!(
+        output.status.success(),
+        "nm failed on {}: {}",
+        archive.display(),
+        String::from_utf8_lossy(&output.stderr)
+    );
     let underscore = cfg!(target_vendor = "apple");
-    let plain: Vec<_> = String::from_utf8_lossy(&output.stdout)
+    let defined: Vec<String> = String::from_utf8_lossy(&output.stdout)
         .lines()
         .filter_map(|line| {
             let mut fields = line.split_whitespace();
             let name = fields.next()?;
             let kind = fields.next()?;
             // Archive member headers end in `:`; `U` is an undefined reference.
-            (!name.ends_with(':') && kind != "U" && kind != "u" && kind != "w" && kind != "v")
-                .then_some(name)
+            (!name.ends_with(':') && kind != "U").then_some(name)
         })
         .map(|name| match underscore {
             true => name.strip_prefix('_').unwrap_or(name),
             false => name,
         })
-        .filter(|name| {
-            !(name.starts_with("JS_") || name.starts_with("__JS") || name.starts_with("qjsjit_"))
-        })
         .map(str::to_owned)
+        .collect();
+    assert!(
+        defined.iter().any(|name| name.starts_with("qjsjit_")),
+        "nm listed no prefixed globals in {}",
+        archive.display()
+    );
+    let plain: Vec<_> = defined
+        .iter()
+        .filter(|name| {
+            !(name.starts_with("JS_")
+                || name.starts_with("__JS")
+                || name.starts_with("qjsjit_")
+                // AddressSanitizer metadata, e.g. `__odr_asan_gen_qjsjit_*`.
+                || name.starts_with("__odr_asan")
+                || name.starts_with("__asan")
+                // GCC's i686 PIC thunks.
+                || name.starts_with("__x86."))
+        })
         .collect();
     assert!(
         plain.is_empty(),
