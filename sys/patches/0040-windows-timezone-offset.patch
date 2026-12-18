@@ -1,0 +1,46 @@
+diff --git a/quickjs.c b/quickjs.c
+--- a/quickjs.c
++++ b/quickjs.c
+@@ -54286,13 +54286,37 @@ static const JSCFunctionListEntry js_math_obj[] = {
+    between UTC time and local time 'd' in minutes */
+ static int getTimezoneOffset(int64_t time) {
+ #if defined(_WIN32)
+-    DWORD r;
++    /* Use the offset in force at `time`, not the one in force now: convert
++       the instant to local time with the zone's rules for its year and take
++       the difference. FILETIME counts 100 ns ticks since 1601-01-01 UTC. */
++    DYNAMIC_TIME_ZONE_INFORMATION dt;
+     TIME_ZONE_INFORMATION t;
+-    r = GetTimeZoneInformation(&t);
+-    if (r == TIME_ZONE_ID_INVALID)
++    ULARGE_INTEGER u, l;
++    FILETIME uf, lf;
++    SYSTEMTIME us, ls;
++    int64_t ms;
++
++    if (GetDynamicTimeZoneInformation(&dt) == TIME_ZONE_ID_INVALID)
+         return 0;
+-    if (r == TIME_ZONE_ID_DAYLIGHT)
+-         return (int)(t.Bias + t.DaylightBias);
++    /* clamp to the years SYSTEMTIME can hold (1601..30827) */
++    ms = time;
++    if (ms < -11644473600000LL)
++        ms = -11644473600000LL;
++    else if (ms > 910692730000000LL)
++        ms = 910692730000000LL;
++    u.QuadPart = (ULONGLONG)(ms + 11644473600000LL) * 10000;
++    uf.dwLowDateTime = u.LowPart;
++    uf.dwHighDateTime = u.HighPart;
++    if (FileTimeToSystemTime(&uf, &us) &&
++        SystemTimeToTzSpecificLocalTimeEx(&dt, &us, &ls) &&
++        SystemTimeToFileTime(&ls, &lf)) {
++        l.LowPart = lf.dwLowDateTime;
++        l.HighPart = lf.dwHighDateTime;
++        return (int)(((int64_t)u.QuadPart - (int64_t)l.QuadPart) / 600000000);
++    }
++    /* out of range for the conversion: fall back to the offset now */
++    if (GetTimeZoneInformation(&t) == TIME_ZONE_ID_DAYLIGHT)
++        return (int)(t.Bias + t.DaylightBias);
+     return (int)t.Bias;
+ #else
+     time_t ti;

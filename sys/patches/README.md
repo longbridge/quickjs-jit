@@ -279,3 +279,11 @@ stored as int32 when it fits, so the arithmetic that follows stays on the int
 fast paths. Sorting 1,000,000 indices with
 `(a, b) => cents(b) - cents(a) || a - b` takes 890 ms instead of 1,084 ms;
 `arrayops` from the ten-program suite drops from 3,030 ms to 1,602 ms.
+
+`0040-windows-timezone-offset.patch` makes the Windows `getTimezoneOffset(time)`
+return the offset in force at `time`. It returned the bias in force now for
+every instant, so in a zone with daylight time a local `Date` in the other
+half of the year was off by an hour (longbridge/nsh#6489). It now converts the
+instant with `SystemTimeToTzSpecificLocalTimeEx` and the zone's dynamic rules
+for that year, and falls back to the current bias outside the 1601..30827
+range `SYSTEMTIME` can hold. Drop it when quickjs-ng fixes the `_WIN32` branch.
