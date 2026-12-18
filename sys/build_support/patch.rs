@@ -1,7 +1,7 @@
 use std::{fs, io, path::Path};
 
 const QUICKJS_BASELINE_FNV64: u64 = 0x6f297bcd49211283;
-const EXPECTED_PATCHES: [(&str, u64); 35] = [
+const EXPECTED_PATCHES: [(&str, u64); 36] = [
     ("0001-rquickjs-jit.patch", 0xc8e9d9cc9499070e),
     ("0002-runtime-feedback.patch", 0x0a2ad1e40bf9b83f),
     ("0003-element-layout.patch", 0x616c441558e8c87a),
@@ -37,6 +37,7 @@ const EXPECTED_PATCHES: [(&str, u64); 35] = [
     ("0037-local-date-offset.patch", 0x82c3f830e6c806a1),
     ("0038-skip-parens-of-division.patch", 0xb6b27cf28de93fff),
     ("0039-float-mod-fast-path.patch", 0xb9e360b4d072c7ad),
+    ("0040-windows-timezone-offset.patch", 0x914e5c7a3e94b8ec),
 ];
 pub(crate) const BASELINE_FILES: [&str; 19] = [
     "api-test.c",
@@ -76,7 +77,7 @@ const PATCHED_FILE_FINGERPRINTS: [(&str, u64); 21] = [
     ("list.h", 0xb33770f7b76da3d8),
     ("quickjs-atom.h", 0x93cc1e96728583ab),
     ("quickjs-c-atomics.h", 0x490b0f29f6313fc0),
-    ("quickjs.c", 0xdf2555efa37597c0),
+    ("quickjs.c", 0x97eb4ad33c09e3c3),
     ("quickjs-jit.h", 0x2602b4ce99957784),
     ("quickjs-jit-helpers.h", 0x7a0c9a1fbeb20014),
     ("quickjs-opcode.h", 0x3d05cfdf5cf72930),
