@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## quickjs-jit 0.15.2 - 2026-12-18
+
+### Fixed
+
+- On Windows, local `Date` conversions use the time zone offset in effect at the given
+  instant instead of today's offset, so dates on the other side of a DST change no longer
+  shift by an hour (longbridge/nsh#6489, #59).
+
+### Performance
+
+- `%` with float operands takes a fast path instead of the generic slow path (#57).
+
 ## quickjs-jit 0.15.1 - 2026-12-17
 
 ### Fixed
