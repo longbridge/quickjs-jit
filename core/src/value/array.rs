@@ -329,4 +329,38 @@ mod test {
             assert_eq!(result, "ok");
         })
     }
+
+    #[test]
+    fn sort_when_comparator_changes_array() {
+        test_with(|ctx| {
+            let result: StdString = ctx
+                .eval(
+                    r#"
+                    (() => {
+                      const out = [];
+                      const run = (f) => { try { out.push(f()); } catch (e) { out.push("throws " + e.name); } };
+                      run(() => { const a = [3, 1, 2, undefined, 5, 4]; a.sort((x, y) => { a.length = 2; return x - y; }); return JSON.stringify(a); });
+                      run(() => { const a = [3, 1, 2, 5, 4]; a.sort((x, y) => { a[10] = 9; return x - y; }); return JSON.stringify(a); });
+                      run(() => {
+                        const a = [3, 1, 2, 5, 4];
+                        a.sort((x, y) => {
+                          Object.defineProperty(a, "0", { get() { return 7; }, set(v) { out.push("set " + v); }, configurable: true });
+                          return x - y;
+                        });
+                        return JSON.stringify(a);
+                      });
+                      run(() => { const a = [3, 2, 1]; a.sort((x, y) => { Object.freeze(a); return x - y; }); return JSON.stringify(a); });
+                      run(() => { const a = [{ v: 2 }, { v: 1 }]; a.sort((x, y) => { x = null; y = 0; return 1; }); return JSON.stringify(a); });
+                      run(() => { const a = [, 3, undefined, 1]; a.sort(); return JSON.stringify(a) + " " + (3 in a); });
+                      return out.join("|");
+                    })()
+                    "#,
+                )
+                .unwrap();
+            assert_eq!(
+                result,
+                "[1,2,3,4,null,null]|[1,2,3,4,5,null,null,null,null,null,9]|set 1|[7,2,3,4,5]|throws TypeError|[{\"v\":1},{\"v\":2}]|[1,3,null,null] false"
+            );
+        })
+    }
 }

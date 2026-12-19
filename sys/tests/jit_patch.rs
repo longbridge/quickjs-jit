@@ -73,6 +73,7 @@ fn copy_patches(destination: &std::path::Path) {
         "0038-skip-parens-of-division.patch",
         "0039-float-mod-fast-path.patch",
         "0040-windows-timezone-offset.patch",
+        "0041-array-sort-fast-array.patch",
     ] {
         fs::copy(source.join(patch), destination.join(patch)).unwrap();
     }

@@ -1,0 +1,94 @@
+diff --git a/quickjs.c b/quickjs.c
+index 240635c..a63fa61 100644
+--- a/quickjs.c
++++ b/quickjs.c
+@@ -49797,7 +49797,7 @@ struct array_sort_context {
+ static int js_array_cmp_generic(const void *a, const void *b, void *opaque) {
+     struct array_sort_context *psc = opaque;
+     JSContext *ctx = psc->ctx;
+-    JSValueConst argv[2];
++    JSValue argv[2];
+     JSValue res;
+     ValueSlot *ap = (ValueSlot *)(void *)a;
+     ValueSlot *bp = (ValueSlot *)(void *)b;
+@@ -49807,9 +49807,15 @@ static int js_array_cmp_generic(const void *a, const void *b, void *opaque) {
+         return 0;
+ 
+     if (psc->has_method) {
+-        argv[0] = ap->val;
+-        argv[1] = bp->val;
+-        res = JS_Call(ctx, psc->method, JS_UNDEFINED, 2, argv);
++        /* Pass owned copies without JS_CALL_FLAG_COPY_ARGV: the callee may
++           use argv as its argument slots and overwrite them, so free argv
++           after the call instead of copying it into the frame. */
++        argv[0] = js_dup(ap->val);
++        argv[1] = js_dup(bp->val);
++        res = JS_CallInternal(ctx, psc->method, JS_UNDEFINED, JS_UNDEFINED,
++                              2, (JSValue *)argv, 0);
++        JS_FreeValue(ctx, argv[0]);
++        JS_FreeValue(ctx, argv[1]);
+         if (JS_IsException(res))
+             goto exception;
+         if (JS_VALUE_GET_TAG(res) == JS_TAG_INT) {
+@@ -49904,8 +49910,10 @@ static JSValue js_array_sort(JSContext *ctx, JSValueConst this_val,
+     JSValue obj = JS_UNDEFINED;
+     ValueSlot *array = NULL;
+     size_t array_size = 0, pos = 0, n = 0;
+-    int64_t i, len, undefined_count = 0;
++    int64_t i = 0, len, undefined_count = 0;
+     int present;
++    JSValue *arrp;
++    uint32_t count32;
+ 
+     if (!JS_IsUndefined(asc.method)) {
+         if (check_function(ctx, asc.method))
+@@ -49916,8 +49924,27 @@ static JSValue js_array_sort(JSContext *ctx, JSValueConst this_val,
+     if (js_get_length64(ctx, &len, obj))
+         goto exception;
+ 
+-    /* XXX: should special case fast arrays */
+-    for (i = 0; i < len; i++) {
++    if (js_get_fast_array(ctx, obj, &arrp, &count32) && count32 == len) {
++        /* A fast array has no holes and no accessors: read it directly. */
++        if (len > 0) {
++            array = js_malloc(ctx, len * sizeof(*array));
++            if (array == NULL)
++                goto exception;
++            array_size = len;
++        }
++        for (i = 0; i < len; i++) {
++            if (JS_IsUndefined(arrp[i])) {
++                undefined_count++;
++                continue;
++            }
++            array[pos].val = js_dup(arrp[i]);
++            array[pos].str = NULL;
++            array[pos].pos = i;
++            pos++;
++        }
++        i = len;
++    }
++    for (; i < len; i++) {
+         if (pos >= array_size) {
+             size_t new_size;
+             ValueSlot *new_array;
+@@ -49951,12 +49978,18 @@ static JSValue js_array_sort(JSContext *ctx, JSValueConst this_val,
+     if (asc.exception)
+         goto exception;
+ 
+-    /* XXX: should special case fast arrays */
+     while (n < pos) {
+         if (array[n].str)
+             JS_FreeValue(ctx, JS_MKPTR(JS_TAG_STRING, array[n].str));
+         if (array[n].pos == n) {
+             JS_FreeValue(ctx, array[n].val);
++        } else if (js_get_fast_array(ctx, obj, &arrp, &count32) &&
++                   n < count32) {
++            /* The comparator may have changed the array, so check again
++               before every direct store. */
++            JSValue old = arrp[n];
++            arrp[n] = array[n].val;
++            JS_FreeValue(ctx, old);
+         } else {
+             if (JS_SetPropertyInt64(ctx, obj, n, array[n].val) < 0) {
+                 n++;

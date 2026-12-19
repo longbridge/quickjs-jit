@@ -287,3 +287,14 @@ half of the year was off by an hour (longbridge/nsh#6489). It now converts the
 instant with `SystemTimeToTzSpecificLocalTimeEx` and the zone's dynamic rules
 for that year, and falls back to the current bias outside the 1601..30827
 range `SYSTEMTIME` can hold. Drop it when quickjs-ng fixes the `_WIN32` branch.
+
+`0041-array-sort-fast-array.patch` makes `Array.prototype.sort` read a fast
+array's elements directly instead of through `JS_TryGetPropertyInt64`, and
+store each sorted element directly while the array is still fast and long
+enough (checked again before every store, because the comparator can change
+the array; otherwise it falls back to `JS_SetPropertyInt64`). The comparator
+is called with owned argument copies and without `JS_CALL_FLAG_COPY_ARGV`, so
+the callee uses them as its argument slots instead of copying them into its
+frame. Sorting 100,000 numbers with `(a, b) => b - a` takes 24.8 ms instead of
+27.3 ms in the interpreter (median of 9 processes, each the median of 9 runs,
+Linux x86_64).
