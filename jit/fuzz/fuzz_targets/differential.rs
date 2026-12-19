@@ -4,7 +4,7 @@ use libfuzzer_sys::fuzz_target;
 use rquickjs_core::{Context, Runtime};
 use rquickjs_jit::{
     correctness::{canonical_observation_call_source, canonical_observer_prelude},
-    JitConfig, JitRuntime,
+    JitConfig, JitRuntime, JitTierPolicy,
 };
 
 fn eligible_program(data: &[u8]) -> Option<(String, String)> {
@@ -46,6 +46,9 @@ fuzz_target!(|data: &[u8]| {
     let config = JitConfig::builder()
         .call_threshold(1)
         .loop_threshold(1)
+        // The warm loop calls the leaf from the interpreter, which automatic
+        // tiering keeps interpreted for entry-dominated leaves; ask for Baseline.
+        .tier_policy(JitTierPolicy::BaselineOnly)
         .build()
         .unwrap();
     let Ok(jit) = JitRuntime::builder().config(config).build() else {
