@@ -893,6 +893,9 @@ struct ProductionBackend {
     /// not a terminal function blacklist: stable feedback may still justify
     /// one of the coordinator's bounded optimizing-tier trials.
     profitability_blacklisted: rustc_hash::FxHashSet<runtime::FunctionKey>,
+    /// Straight-line leaves whose native body is shorter than an interpreter
+    /// or host entry; compiled callers still link or inline them directly.
+    entry_dominated: rustc_hash::FxHashSet<runtime::FunctionKey>,
     /// Generations whose bytecode Tier 2 can never translate and whose
     /// baseline decision is settled; they leave the optimizing scan.
     tier2_untranslatable: rustc_hash::FxHashSet<runtime::FunctionKey>,
@@ -1158,6 +1161,48 @@ fn automatic_deferred_tier1_rejection(
             .find(|(deferred, _)| *deferred == name)
             .map(|(_, reason)| *reason)
     })
+}
+
+/// Most bytecode instructions in a function automatic tiering keeps
+/// interpreted because native entry would cost more than its body.
+#[cfg(all(feature = "compiler", not(target_family = "wasm")))]
+const AUTOMATIC_ENTRY_DOMINATED_MAX_INSTRUCTIONS: usize = 8;
+
+/// A straight-line leaf as short as a sort comparator (`(a, b) => b.x - a.x`
+/// is six instructions) runs in a few nanoseconds in the interpreter. Entering
+/// native code from an interpreter or host call (`Array.prototype.sort`,
+/// `Array.prototype.map`, a closure called from an interpreted loop) pays
+/// frame validation, entry bookkeeping and exit accounting on every call, so
+/// the compiled body made such callers about twice as slow. Without loops or
+/// calls the body cannot amortize that cost, so automatic tiering leaves it
+/// interpreted; explicit tier policies and forced test tiers still compile it.
+#[cfg(all(feature = "compiler", not(target_family = "wasm")))]
+fn automatic_entry_dominated_leaf(
+    config: &JitConfig,
+    verified: &bytecode::VerifiedFunction,
+) -> bool {
+    #[cfg(feature = "test-support")]
+    if config.force_optimized() {
+        return false;
+    }
+    let instructions = verified.instructions();
+    config.tier_policy() == JitTierPolicy::Automatic
+        && instructions.len() <= AUTOMATIC_ENTRY_DOMINATED_MAX_INSTRUCTIONS
+        && instructions.iter().all(|instruction| {
+            let name = instruction.opcode().name();
+            !(name.contains("call")
+                || name.contains("apply")
+                || name.starts_with("goto")
+                || name.starts_with("if_")
+                || name.contains("closure")
+                || name.starts_with("catch")
+                || name.starts_with("for_")
+                || name.starts_with("with_")
+                || name == "gosub"
+                || name == "ret"
+                || name.contains("yield")
+                || name.contains("await"))
+        })
 }
 
 /// Fastest Baseline execution below which exhausted Tier2 profitability
@@ -2536,6 +2581,7 @@ impl ProductionBackend {
             profitability_backoff: std::collections::HashMap::new(),
             next_profitability_retry: u64::MAX,
             profitability_blacklisted: rustc_hash::FxHashSet::default(),
+            entry_dominated: rustc_hash::FxHashSet::default(),
             tier2_untranslatable: rustc_hash::FxHashSet::default(),
             native_recursive: rustc_hash::FxHashSet::default(),
             native_call_plans: rustc_hash::FxHashMap::default(),
@@ -2619,7 +2665,7 @@ impl ProductionBackend {
     /// and timing are then only sampled on the full call that renews each
     /// fast-entry grant.
     fn fast_entry_steady(&self, key: runtime::FunctionKey) -> Option<runtime::Tier> {
-        if self.feedback_disabled.contains(&key) {
+        if self.feedback_disabled.contains(&key) || self.entry_dominated.contains(&key) {
             return None;
         }
         let tier = *self.entry_tiers.get(&key)?;
@@ -3557,6 +3603,17 @@ unsafe impl rquickjs_core::runtime::JitBackend for ProductionBackend {
             return 2;
         }
         self.maintenance_if_due(false);
+        // An entry-dominated leaf never runs natively from the interpreter.
+        // Once its optimizing tier has settled, compiled callers link it
+        // directly, so stop the probes that only tax its interpreted calls.
+        if self.entry_dominated.contains(&key)
+            && matches!(
+                self.coordinator.tier_state(key, runtime::Tier::Optimizing),
+                runtime::CompileState::Installed(_) | runtime::CompileState::Blacklisted
+            )
+        {
+            return 2;
+        }
         // Maintenance may publish code. Feedback below cannot change this state;
         // a successful direct refresh returns before the cached value is reused.
         let baseline_state = self.coordinator.tier_state(key, runtime::Tier::Baseline);
@@ -3900,6 +3957,9 @@ unsafe impl rquickjs_core::runtime::JitBackend for ProductionBackend {
             self.maintenance();
             return;
         }
+        if automatic_entry_dominated_leaf(&self.config, &verified) {
+            self.entry_dominated.insert(key);
+        }
         if let Some(reason) = automatic_deferred_tier1_rejection(&self.config, &verified) {
             self.coordinator
                 .reject_tier1(key, runtime::Tier::Baseline, reason);
@@ -4007,6 +4067,11 @@ unsafe impl rquickjs_core::runtime::JitBackend for ProductionBackend {
         };
         let key = runtime::FunctionKey::new(id, generation);
         if self.feedback_disabled.contains(&key) {
+            return empty;
+        }
+        // Interpreter and host calls of an entry-dominated leaf stay in the
+        // interpreter; its artifact remains published for compiled callers.
+        if pc == 0 && self.entry_dominated.contains(&key) {
             return empty;
         }
         // Profitability-demoted functions have no publishable native entry.
@@ -4343,6 +4408,7 @@ unsafe impl rquickjs_core::runtime::JitBackend for ProductionBackend {
         self.optimizing_snapshots.remove(&key);
         self.tier2_deferred.remove(&key);
         self.tier2_untranslatable.remove(&key);
+        self.entry_dominated.remove(&key);
         self.tier2_sources.remove(&key);
         self.optimized_vocabulary.remove(&key);
         self.baseline_property_refreshed.remove(&key);
