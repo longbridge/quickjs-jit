@@ -957,10 +957,9 @@ where
 
     // Bindgen marks an overridden link name with `\u{1}` (use verbatim). Drop
     // it so rustc adds the platform's symbol prefix, such as `_` on Apple.
-    let mut text = name_anonymous_jit_enums(&bindings.to_string()).replace(
-        &format!("#[link_name = \"\\u{{1}}{SYMBOL_PREFIX}"),
-        &format!("#[link_name = \"{SYMBOL_PREFIX}"),
-    );
+    // `TokenStream` printing writes `# [link_name = ...]` with a space, so
+    // match the marker by itself rather than the whole attribute.
+    let mut text = strip_verbatim_link_names(&name_anonymous_jit_enums(&bindings.to_string()));
     if env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
         text = unsigned_enums(&text);
     }
@@ -974,4 +973,14 @@ where
         let dest_file = format!("{}.rs", env::var("TARGET").unwrap());
         fs::copy(&bindings_file, dest_dir.join(dest_file)).unwrap();
     }
+}
+
+/// Remove bindgen's `\u{1}` verbatim marker from prefixed link names, and the
+/// `_` it adds on Apple targets, so rustc adds the platform prefix once. Match
+/// from `link_name` because the attribute may print as `#[` or `# [`.
+#[cfg(feature = "bindgen")]
+fn strip_verbatim_link_names(text: &str) -> String {
+    let plain = format!("link_name = \"{SYMBOL_PREFIX}");
+    text.replace(&format!("link_name = \"\\u{{1}}_{SYMBOL_PREFIX}"), &plain)
+        .replace(&format!("link_name = \"\\u{{1}}{SYMBOL_PREFIX}"), &plain)
 }
