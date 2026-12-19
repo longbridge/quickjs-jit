@@ -1196,7 +1196,12 @@ fn automatic_entry_dominated_leaf(
                 || name.starts_with("if_")
                 || name.contains("closure")
                 || name.starts_with("catch")
-                || name.starts_with("for_"))
+                || name.starts_with("for_")
+                || name.starts_with("with_")
+                || name == "gosub"
+                || name == "ret"
+                || name.contains("yield")
+                || name.contains("await"))
         })
 }
 
@@ -4403,6 +4408,7 @@ unsafe impl rquickjs_core::runtime::JitBackend for ProductionBackend {
         self.optimizing_snapshots.remove(&key);
         self.tier2_deferred.remove(&key);
         self.tier2_untranslatable.remove(&key);
+        self.entry_dominated.remove(&key);
         self.tier2_sources.remove(&key);
         self.optimized_vocabulary.remove(&key);
         self.baseline_property_refreshed.remove(&key);
