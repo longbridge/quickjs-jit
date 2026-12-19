@@ -697,7 +697,16 @@ struct NoopBackend {
         )
     )
 )))]
-unsafe impl rquickjs_core::runtime::JitBackend for NoopBackend {}
+unsafe impl rquickjs_core::runtime::JitBackend for NoopBackend {
+    /// Without a compiler no function can ever get native code, so turn off
+    /// the probes and feedback of every function at its first hot event, as
+    /// the production backend does for generations no tier can compile.
+    /// Otherwise each call, loop poll and feedback site keeps paying a
+    /// C -> Rust callback for nothing.
+    fn record_hot(&mut self, _event: &rquickjs_core::qjs::JSJitHotEvent) -> u32 {
+        2
+    }
+}
 
 /// Upper bound on consecutive per-call ticks that may skip the full
 /// maintenance pass when no completion, feedback change, or installation
